@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { ActiveSection } from "./ActiveSection";
 
 export type Floor = { id: string; label: string };
 
@@ -13,21 +14,12 @@ export type Floor = { id: string; label: string };
  */
 export function FloorIndicator({ floors }: { floors: Floor[] }) {
   const [present, setPresent] = useState<Floor[]>([]);
-  const [active, setActive] = useState("");
+  const active = useContext(ActiveSection);
   const [direction, setDirection] = useState<"up" | "down" | null>(null);
 
   useEffect(() => {
     const list = floors.filter((f) => document.getElementById(f.id));
     setPresent(list);
-
-    // Активен раздел, который пересекает линию чуть выше середины экрана
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
-      },
-      { rootMargin: "-45% 0px -54% 0px" },
-    );
-    list.forEach((f) => observer.observe(document.getElementById(f.id)!));
 
     let lastY = window.scrollY;
     let timer: number | undefined;
@@ -41,7 +33,6 @@ export function FloorIndicator({ floors }: { floors: Floor[] }) {
     window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
-      observer.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(timer);
     };

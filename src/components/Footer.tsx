@@ -47,7 +47,7 @@ export function Footer() {
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <LogoMark className="h-7 w-7 shrink-0 text-steel-300" />
+            <LogoMark className="size-8 shrink-0" />
             {has(legalLine) ? <p className="text-sm">{legalLine}</p> : null}
           </div>
           <a

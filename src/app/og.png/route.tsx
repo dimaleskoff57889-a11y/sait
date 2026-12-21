@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { site } from "@/content/site";
+import { LogoMark } from "@/components/LogoMark";
 
 /**
  * Картинка-превью ссылки (1200×630) для Telegram, MAX, WhatsApp и соцсетей.
@@ -40,12 +41,7 @@ export async function GET() {
       >
         <div style={{ display: "flex", flexDirection: "column", padding: "56px 72px 0" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-            {/* Знак «Шахта» — тот же, что в LogoMark.tsx */}
-            <svg width="60" height="60" viewBox="0 0 64 64">
-              <rect x="12" y="9" width="40" height="46" rx="5" fill="none" stroke="#cdd7e0" strokeWidth="4.5" />
-              <path d="M32 17l-8 9h16z" fill="#cdd7e0" />
-              <rect x="21" y="36" width="22" height="7" rx="1.5" fill="#f59e0b" />
-            </svg>
+            <LogoMark size={60} />
             <div style={{ display: "flex", color: "#f59e0b", fontSize: 30, fontWeight: 700 }}>
               {`${site.geo.main} · ${since.value.toLowerCase()}`}
             </div>

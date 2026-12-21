@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/Header";
+import { SectionTracker } from "@/components/ActiveSection";
 import { Hero } from "@/components/Hero";
 import { Stats } from "@/components/Stats";
 import { Services } from "@/components/Services";
@@ -49,7 +50,7 @@ const FLOORS: Floor[] = [
  */
 export default function Page() {
   return (
-    <>
+    <SectionTracker>
       <JsonLd
         data={graph(websiteSchema(), businessSchema())}
       />
@@ -69,6 +70,6 @@ export default function Page() {
       <FloorIndicator floors={FLOORS} />
       <RevealObserver />
       <AnimationPauser />
-    </>
+    </SectionTracker>
   );
 }

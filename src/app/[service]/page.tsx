@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/Header";
+import { SectionTracker } from "@/components/ActiveSection";
 import { Stats } from "@/components/Stats";
 import { EquipmentSection } from "@/components/EquipmentGuide";
 import { Process } from "@/components/Process";
@@ -72,7 +73,7 @@ export default async function ServiceRoute({ params }: Props) {
   if (!service) notFound();
 
   return (
-    <>
+    <SectionTracker>
       <JsonLd
         data={graph(
           businessSchema(),
@@ -83,7 +84,7 @@ export default async function ServiceRoute({ params }: Props) {
           ]),
         )}
       />
-      <Header />
+      <Header service />
       <main>
         <ServiceHero service={service} />
         <Stats />
@@ -99,6 +100,6 @@ export default async function ServiceRoute({ params }: Props) {
       <FloorIndicator floors={FLOORS} />
       <RevealObserver />
       <AnimationPauser />
-    </>
+    </SectionTracker>
   );
 }

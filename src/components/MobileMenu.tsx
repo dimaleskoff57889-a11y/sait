@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import type { NavLink } from "./HeaderNav";
+import styles from "./HeaderNav.module.css";
 import { ArrowDown, ArrowUpRight, Menu, X } from "lucide-react";
 
-export function MobileMenu({ links }: { links: { href: string; label: string }[] }) {
+export function MobileMenu({ links }: {
+  links: (NavLink & { symbol: ReactNode; active: boolean })[];
+}) {
   const menu = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -48,21 +52,22 @@ export function MobileMenu({ links }: { links: { href: string; label: string }[]
       </summary>
       <nav
         aria-label="Разделы сайта"
-        className="absolute inset-x-0 top-full z-10 max-h-[calc(100dvh-4rem)] divide-y divide-steel-700 overflow-y-auto overscroll-contain border-y border-steel-700 bg-steel-900 px-5 shadow-xl"
+        className={styles.menu}
       >
-        {links.map(({ href, label }) => {
+        {links.map(({ href, label, mobile, symbol, active }) => {
           const Icon = href.startsWith("#") ? ArrowDown : ArrowUpRight;
           return (
             <a
               key={href}
               href={href}
+              aria-current={active ? "location" : undefined}
               onClick={() => {
                 if (menu.current) menu.current.open = false;
               }}
-              className="flex min-h-13 items-center justify-between gap-3 font-medium text-steel-100 active:text-signal-400"
             >
-              {label}
-              <Icon aria-hidden className="size-4 text-signal-400" />
+              {symbol}
+              {mobile ?? label}
+              <Icon aria-hidden className="ml-auto size-4" />
             </a>
           );
         })}

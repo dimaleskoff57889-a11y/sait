@@ -305,13 +305,15 @@ body {
   animation-delay: 1.2s;
 }
 
-/* ---------- Знак «Шахта»: при наведении платформа поднимается, как лифт ---------- */
+/* ---------- Логотип: платформа поднимает груз ---------- */
 .logo-platform {
   transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.group:hover .logo-platform {
-  transform: translateY(-9px);
+@media (prefers-reduced-motion: no-preference) {
+  .group:is(:hover, :focus-visible) .logo-platform {
+    transform: translateY(-3px);
+  }
 }
 
 /* ---------- «Объекты»: текст объекта сменяется при листании фото ---------- */
