@@ -1,19 +1,15 @@
 /**
- * Схема грузового шахтного подъёмника в стиле чертежа — для первого экрана,
- * пока нет фото с объектов.
+ * Интерактивная схема грузового шахтного подъёмника.
  *
  * Анимация (классы в globals.css):
  *  - при загрузке чертёж «прорисовывается»: линии .lift-draw тянутся,
- *    детали .lift-fade проявляются по очереди (задержка — CSS-переменная --d);
+ *    детали .lift-fade проявляются;
  *  - через 2,2 с платформа начинает ходить между этажами (.lift-cabin),
  *    лампа на шкафу управления горит во время хода (.lift-led).
  * При prefers-reduced-motion всё сразу нарисовано и стоит на месте.
  *
- * highlight — узлы, о которых страница услуги (модернизация — шкаф
- * управления и т. д.): вокруг узла пульсирует сигнальная рамка, его выноска
- * становится оранжевой. На главной подсветки нет.
- *
- * Координаты в единицах viewBox 420×520:
+ * Подсветка и зоны выбора связаны с кнопками LiftExplorer.
+ * Система координат механизма сохранена, по бокам добавлено место для подписей.
  *   пол 1 этажа — y=466, перекрытие 2 этажа — y=246, ход платформы — 220.
  */
 
@@ -80,10 +76,10 @@ function DrawPath({
   );
 }
 
-/** Подсвеченный узел: пульсирующая сигнальная рамка после прорисовки чертежа */
+/** Сигнальная рамка выбранного узла */
 function Focus({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
   return (
-    <g className="lift-fade" style={d(2000)}>
+    <g className="lift-fade" style={d(0)}>
       <rect
         className="lift-focus"
         x={x}
@@ -92,9 +88,9 @@ function Focus({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
         height={h}
         rx="6"
         fill={C.signal}
-        fillOpacity="0.08"
+        fillOpacity="0.2"
         stroke={C.signal}
-        strokeWidth="1.5"
+        strokeWidth="2"
         strokeDasharray="5 4"
       />
     </g>
@@ -102,22 +98,26 @@ function Focus({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
 }
 
 export function LiftIllustration({
-  className = "",
-  highlight = [],
+  active,
+  onSelect,
 }: {
-  className?: string;
-  highlight?: LiftPart[];
+  active: LiftPart;
+  onSelect: (id: LiftPart) => void;
 }) {
-  const lit = (part: LiftPart) => highlight.includes(part);
-  /** Выноска подсвеченного узла — оранжевая */
-  const labelOf = (part: LiftPart) => (lit(part) ? { ...label, fill: C.signal } : label);
+  const lit = (part: LiftPart) => active === part;
+  // Те же узлы доступны с клавиатуры через HTML-кнопки вокруг схемы.
+  const target = (part: LiftPart) => ({
+    onClick: () => onSelect(part),
+    className: "cursor-pointer",
+    fill: "transparent",
+  });
 
   return (
     <svg
-      viewBox="0 0 420 520"
-      className={className}
+      viewBox="-30 0 480 494"
+      className="block w-full"
       role="img"
-      aria-label="Схема грузового шахтного подъёмника: шахта, направляющие, привод, шкаф управления и платформа с грузом"
+      aria-label="Схема грузового шахтного подъёмника: шахта, направляющие, привод, шкаф управления, пост вызова и платформа с грузом"
     >
       <defs>
         <pattern id="lift-mesh" width="8" height="8" patternUnits="userSpaceOnUse">
@@ -191,7 +191,7 @@ export function LiftIllustration({
 
       {/* Подсветка направляющих — до платформы, чтобы она проезжала поверх */}
       {lit("guides") ? (
-        <g className="lift-fade" style={d(2000)}>
+        <g className="lift-fade" style={d(0)}>
           <g className="lift-focus" fill={C.signal}>
             <rect x="150" y="96" width="4" height="370" />
             <rect x="266" y="96" width="4" height="370" />
@@ -259,21 +259,27 @@ export function LiftIllustration({
           {/* Пол платформы — сигнальная штриховка */}
           <rect x="156" y="456" width="108" height="10" fill="url(#lift-hazard)" />
           <rect x="156" y="456" width="108" height="10" fill="none" stroke={C.signal} />
+          {lit("platform") && <Focus x={154} y={358} w={112} h={107} />}
+          <rect {...target("platform")} x="155" y="354" width="110" height="112" />
         </g>
       </g>
 
-      {/* 7. Выноски: подписи слева выровнены по краю шахты, как на чертеже */}
-      <g className="lift-fade" style={d(1450)}>
-        <text x="118" y="70" textAnchor="end" {...labelOf("drive")}>ПРИВОД</text>
-        <circle cx="150" cy="72" r="2" fill={C.line} />
-        <text x="298" y="62" {...labelOf("cabinet")}>ШКАФ</text>
-        <text x="298" y="75" {...labelOf("cabinet")}>УПРАВЛЕНИЯ</text>
-        <text x="118" y="196" textAnchor="end" {...labelOf("guides")}>НАПРАВЛЯЮЩИЕ</text>
-        <circle cx="148" cy="196" r="2" fill={C.line} />
+      {/* Кнопочная станция рядом с шахтой на верхнем этаже */}
+      <g className="lift-fade" style={d(800)}>
+        <rect x="292" y="156" width="21" height="43" rx="3" fill={C.fill} stroke={C.bright} />
+        <circle cx="302.5" cy="168" r="5" stroke={C.bright} fill={C.deep} />
+        <circle cx="302.5" cy="186" r="5" stroke={C.signal} fill={C.deep} />
       </g>
-      <DrawPath path="M124 66L150 72" delay={1400} stroke={C.dim} width={1} />
-      <DrawPath path="M296 66L268 70" delay={1400} stroke={C.dim} width={1} />
-      <DrawPath path="M124 192L148 196" delay={1400} stroke={C.dim} width={1} />
+      {lit("station") && <Focus x={287} y={151} w={31} h={53} />}
+
+      {/* Выноски к подписям. Скоба обозначает весь ход подвижной платформы. */}
+      <g fill="none" strokeWidth="1.5">
+        <path d="M37 69H110L150 74" stroke={lit("drive") ? C.signal : C.dim} />
+        <path d="M383 69H310L266 74" stroke={lit("cabinet") ? C.signal : C.dim} />
+        <path d="M37 178H150" stroke={lit("guides") ? C.signal : C.dim} />
+        <path d="M383 178H313" stroke={lit("station") ? C.signal : C.dim} />
+        <path d="M37 366H112V246H125M112 366V456H125" stroke={lit("platform") ? C.signal : C.dim} />
+      </g>
 
       {/* 8. Размер: ход платформы между этажами */}
       <DrawPath path="M292 246H340" delay={1600} stroke={C.dim} width={1} dash />
@@ -286,6 +292,11 @@ export function LiftIllustration({
           ХОД ПЛАТФОРМЫ
         </text>
       </g>
+      <rect {...target("drive")} x="128" y="35" width="99" height="63" />
+      <rect {...target("cabinet")} x="227" y="35" width="65" height="63" />
+      <rect {...target("guides")} x="125" y="98" width="34" height="368" />
+      <rect {...target("guides")} x="262" y="98" width="26" height="368" />
+      <rect {...target("station")} x="288" y="145" width="45" height="67" />
     </svg>
   );
 }

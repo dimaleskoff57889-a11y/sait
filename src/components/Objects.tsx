@@ -2,11 +2,6 @@ import { site, has } from "@/content/site";
 import { Section } from "./Section";
 import { ObjectsShowcase } from "./ObjectsShowcase";
 
-/**
- * Самый ценный блок сайта: доказательство, что человек действительно работал.
- * Одна стопка фото — по фото на объект; справа описание текущего объекта
- * (см. ObjectsShowcase). Пока список объектов пуст — секция не выводится.
- */
 export function Objects() {
   if (!has(site.objects)) return null;
 
@@ -14,12 +9,10 @@ export function Objects() {
     <Section
       id="objects"
       dark
-      title="Объекты"
-      lead="Несколько объектов из более чем 500, где я работал с 2009 года."
+      title="Портфолио"
+      lead="С 2009 года я работал более чем на 500 объектах. Выберите объект, чтобы посмотреть состав работ."
     >
-      <div data-reveal>
-        <ObjectsShowcase objects={site.objects} draft={site.draft} />
-      </div>
+      <ObjectsShowcase objects={site.objects} filterable />
     </Section>
   );
 }

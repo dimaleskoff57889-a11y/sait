@@ -8,7 +8,8 @@ import {
   type ServiceWithPage,
 } from "@/content/seo";
 import { ContactButtons } from "./ContactButtons";
-import { LiftIllustration } from "./LiftIllustration";
+import { ObjectsShowcase } from "./ObjectsShowcase";
+import { LiftDiagram } from "./LiftDiagram";
 import { iconMap } from "./icons";
 import { Section } from "./Section";
 import { revealDelay } from "./reveal";
@@ -36,7 +37,7 @@ export function ServiceHero({ service }: { service: ServiceWithPage }) {
     <section id="top" className="relative overflow-hidden bg-steel-900 text-white">
       <div aria-hidden className="blueprint-grid absolute inset-0" />
 
-      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-12 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-5 px-4 py-9 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-10 lg:py-7">
         <div>
           <nav aria-label="Навигационная цепочка" className="hero-in text-sm">
             <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-steel-400">
@@ -90,12 +91,7 @@ export function ServiceHero({ service }: { service: ServiceWithPage }) {
           ) : null}
         </div>
 
-        {/* Тот же чертёж, что на главной, с подсветкой узлов этой работы;
-            на телефоне не показываем — как и на главной */}
-        <LiftIllustration
-          highlight={page.highlight}
-          className="hidden w-full lg:block"
-        />
+        <LiftDiagram page={page} />
       </div>
 
       <div className="hazard-march h-1.5 w-full" />
@@ -180,13 +176,8 @@ export function ServiceIncludes({ service }: { service: ServiceWithPage }) {
   );
 }
 
-/**
- * Объекты, где была эта работа, — из site.objects по слову в поле work
- * (objectsWork). Тексты те же, что в «Объектах» на главной.
- */
 export function ServiceObjects({ service }: { service: ServiceWithPage }) {
-  const word = service.page.objectsWork.toLowerCase();
-  const objects = site.objects.filter((o) => o.work.toLowerCase().includes(word));
+  const objects = site.objects.filter((o) => o.work.includes(service.page.objectsWork));
   if (objects.length === 0) return null;
 
   return (
@@ -196,41 +187,7 @@ export function ServiceObjects({ service }: { service: ServiceWithPage }) {
       title="Объекты"
       lead="Несколько объектов, где делал эти работы, — из более чем 500 с 2009 года."
     >
-      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {objects.map((o, i) => (
-          <li
-            key={o.name}
-            data-reveal
-            style={revealDelay((i % 3) * 100)}
-            className="flex flex-col overflow-hidden rounded-2xl bg-steel-800 ring-1 ring-steel-700"
-          >
-            {o.logos && o.logos.length > 0 ? (
-              <div className="flex h-28 items-center justify-center gap-6 bg-white px-6">
-                {o.logos.map((file, k) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={file}
-                    src={`/logos/objects/${file}`}
-                    alt={k === 0 ? o.name : ""}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-16 w-auto max-w-[45%] object-contain"
-                  />
-                ))}
-              </div>
-            ) : null}
-            <div className="flex flex-1 flex-col p-5 sm:p-6">
-              <p className="text-xs font-semibold tracking-widest text-signal-400 uppercase">
-                {o.work}
-              </p>
-              <h3 className="mt-2 font-display text-lg font-extrabold text-white">
-                {o.name}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-steel-300">{o.text}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <ObjectsShowcase objects={objects} />
       <p className="mt-8">
         <Link
           href="/#objects"

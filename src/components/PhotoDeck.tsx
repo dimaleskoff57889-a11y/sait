@@ -73,6 +73,7 @@ export function PhotoDeck({
   aspect = "aspect-[4/5]",
   onChange,
   controllerRef,
+  initialIndex = 0,
 }: {
   items: DeckItem[];
   label?: string;
@@ -87,8 +88,9 @@ export function PhotoDeck({
   aspect?: string;
   onChange?: (index: number) => void;
   controllerRef?: Ref<DeckController>;
+  initialIndex?: number;
 }) {
-  const [order, setOrder] = useState(() => items.map((_, i) => i));
+  const [order, setOrder] = useState(() => items.map((_, i) => (initialIndex + i) % items.length));
   const [drag, setDrag] = useState<{ dx: number; dy: number } | null>(null);
   const [leaving, setLeaving] = useState<({ id: number } & Direction) | null>(
     null,
@@ -287,8 +289,6 @@ export function PhotoDeck({
                   <LogoCard
                     logos={item.logos}
                     alt={item.caption ?? ""}
-                    number={id + 1}
-                    total={items.length}
                   />
                 ) : item.art ? (
                   <DeckArt kind={item.art} />
@@ -321,7 +321,7 @@ export function PhotoDeck({
           <button
             type="button"
             onClick={previous}
-            aria-label="Предыдущее фото"
+            aria-label={captions ? "Предыдущее фото" : "Предыдущий объект"}
             className={arrowClass}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -335,7 +335,7 @@ export function PhotoDeck({
           <button
             type="button"
             onClick={() => next(RIGHT)}
-            aria-label="Следующее фото"
+            aria-label={captions ? "Следующее фото" : "Следующий объект"}
             className={arrowClass}
           >
             <ArrowRight className="h-4 w-4" aria-hidden />
@@ -348,22 +348,11 @@ export function PhotoDeck({
 
 /**
  * Карточка с логотипом: логотип лежит прямо на светлой «миллиметровке» в рамке
- * из уголков-засечек, как на чертеже; номер объекта сверху, бегущая сигнальная
+ * из уголков-засечек, как на чертеже; бегущая сигнальная
  * лента снизу. Вид работ здесь не пишем — он и так справа от стопки.
  * Логотипы должны быть на прозрачном фоне (у «Москворецкого» белый фон убран).
  */
-function LogoCard({
-  logos,
-  alt,
-  number,
-  total,
-}: {
-  logos: string[];
-  alt: string;
-  number: number;
-  total: number;
-}) {
-  const pad = (n: number) => String(n).padStart(2, "0");
+function LogoCard({ logos, alt }: { logos: string[]; alt: string }) {
   const corner = "absolute h-5 w-5 border-steel-400";
   return (
     <div
@@ -374,15 +363,8 @@ function LogoCard({
         backgroundSize: "18px 18px",
       }}
     >
-      <div className="flex items-center justify-between px-4 pt-4">
-        <span className="text-xs font-bold tracking-widest text-steel-400 tabular-nums">
-          {pad(number)} / {pad(total)}
-        </span>
-        <span aria-hidden className="h-2 w-2 rotate-45 bg-signal-500" />
-      </div>
-
       <div className="flex flex-1 items-center justify-center px-3 py-3">
-        <div className="relative flex w-full flex-col items-center justify-center gap-6 px-4 py-8">
+        <div className="relative flex w-full flex-col items-center justify-center gap-1.5 px-4 py-1 md:gap-6 md:py-8">
           <span
             aria-hidden
             className={`${corner} top-0 left-0 border-t-2 border-l-2`}
@@ -410,7 +392,7 @@ function LogoCard({
               decoding="async"
               // Высота задана жёстко: у некоторых SVG «родной» размер крошечный (значок
               // «Лужников» — 16×16), а широкие логотипы ужмёт max-w-full + object-contain
-              className={`w-auto max-w-full object-contain ${logos.length > 1 ? "h-16" : "h-40"}`}
+              className={`w-auto max-w-full object-contain ${logos.length > 1 ? "h-6 md:h-16" : "h-14 md:h-36"}`}
             />
           ))}
         </div>

@@ -156,17 +156,6 @@ body {
   animation: lift-fade 0.7s ease-out var(--d, 0ms) both;
 }
 
-/* Подсвеченный узел на чертеже страницы услуги — мягко пульсирует */
-@keyframes lift-focus {
-  50% {
-    opacity: 0.35;
-  }
-}
-
-.lift-focus {
-  animation: lift-focus 2.4s ease-in-out 2.7s infinite;
-}
-
 /* ---------- Первый экран: текст появляется по очереди ---------- */
 @keyframes rise-in {
   from {
@@ -851,7 +840,6 @@ body {
   .lift-cabin,
   .lift-led,
   .lift-fade,
-  .lift-focus,
   .hero-in,
   .hazard-march::before,
   .phone-ring,
@@ -927,4 +915,26 @@ body {
     transform: none;
     transition: none;
   }
+}
+
+/* Центры маркеров совпадают с выносками SVG при любом масштабе. */
+.lift-explorer {
+  container-type: inline-size;
+}
+.lift-pin {
+  transform: translateY(-12px);
+  font-size: clamp(10px, 3.2cqw, 13px);
+  min-height: 44px;
+}
+.lift-explorer[data-stopped] :is(.lift-cabin, .lift-led) {
+  animation-play-state: paused;
+}
+.lift-explorer .lift-fade,
+.lift-explorer .lift-draw {
+  animation-delay: calc(var(--d, 0ms) * 0.25);
+  animation-duration: 0.35s;
+}
+
+html:has(.portfolio-dialog[open]) {
+  overflow: hidden;
 }

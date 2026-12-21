@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { MapPin } from "lucide-react";
 import { site, has } from "@/content/site";
 import { ContactButtons } from "./ContactButtons";
-import { LiftIllustration } from "./LiftIllustration";
+import { LiftDiagram } from "./LiftDiagram";
 
 /** Задержка появления элемента первого экрана, мс */
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
@@ -25,7 +25,7 @@ export function Hero() {
 
       <div aria-hidden className="blueprint-grid absolute inset-0" />
 
-      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-10 sm:px-6 sm:py-24 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-5 px-4 py-9 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-10 lg:py-7">
         <div>
           <div className="hero-in flex items-center gap-2 text-sm text-steel-300">
             <MapPin className="h-4 w-4 text-signal-500" aria-hidden />
@@ -56,9 +56,7 @@ export function Hero() {
           ) : null}
         </div>
 
-        {/* Схема подъёмника — только на широком экране: на телефоне первый
-            экран и так занят заголовком и кнопкой звонка. */}
-        <LiftIllustration className="hidden w-full lg:block" />
+        <LiftDiagram />
       </div>
 
       <div className="hazard-march h-1.5 w-full" />
