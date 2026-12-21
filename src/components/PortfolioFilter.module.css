@@ -1,0 +1,227 @@
+/* Одна направляющая на всю ширину. Платформа занимает ровно один шаг. */
+.selector {
+  --art: clamp(46px, 5vw, 58px);
+  --axis: calc(var(--art) + 10px);
+  --tick: var(--color-steel-600);
+  --step: calc(100% / var(--stops));
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--stops), minmax(0, 1fr));
+  margin: -6px 0 26px;
+}
+
+.track {
+  position: absolute;
+  inset: var(--axis) 0 auto;
+  height: 6px;
+  border-top: 1px solid var(--color-steel-500);
+  background: repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 9px);
+  mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+  pointer-events: none;
+}
+
+.stop {
+  --ink: var(--color-steel-300);
+  --panel: var(--color-steel-800);
+  --metal: var(--color-steel-700);
+  display: flex;
+  position: relative;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  padding: calc(var(--axis) + 18px) 0 6px;
+  color: var(--color-steel-200);
+  font-size: clamp(13px, 1.4vw, 17px);
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+.stop:focus-visible {
+  outline: 2px solid var(--color-signal-400);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.stop::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: var(--axis);
+  translate: -50% -50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--color-steel-400);
+  background: var(--color-steel-900);
+  box-shadow: 0 0 0 4px var(--color-steel-900);
+}
+.count {
+  color: var(--color-steel-300);
+  font-size: max(11px, .73em);
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-.48em);
+}
+.drawing {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: auto;
+  height: var(--art);
+  color: var(--color-steel-400);
+  transition: color .22s ease, transform .32s ease, filter .28s ease;
+}
+.stop[aria-pressed="true"] {
+  --ink: var(--color-signal-300);
+  --panel: #473721;
+  --metal: #80501b;
+  color: var(--color-signal-400);
+}
+.stop[aria-pressed="true"] .name {
+  font-weight: 600;
+}
+.stop[aria-pressed="true"] .count {
+  color: inherit;
+}
+.stop[aria-pressed="true"] .drawing {
+  color: var(--color-signal-500);
+  filter: drop-shadow(0 0 10px #f59e0b36);
+}
+.platform {
+  position: absolute;
+  top: var(--axis);
+  left: 0;
+  width: var(--step);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform: translateX(calc(var(--selected) * 100%));
+  transition: transform 450ms cubic-bezier(.22,.75,.19,1);
+}
+.platform::after {
+  content: "";
+  width: calc(var(--art) * 1.15);
+  height: 9px;
+  position: absolute;
+  border: 1px solid var(--color-signal-500);
+  border-top: 2px solid var(--color-signal-400);
+  border-radius: 2px;
+  background: repeating-linear-gradient(-55deg, var(--color-signal-500) 0 5px, var(--color-steel-950) 5px 10px);
+  box-shadow: 0 0 14px #f59e0b44;
+}
+@media (hover: hover) {
+  .stop:hover:not([aria-pressed="true"]) {
+    --ink: var(--color-steel-100);
+    color: white;
+  }
+  .stop:hover .drawing {
+    transform: translateY(-4px);
+    color: var(--ink);
+  }
+  .stop:hover::before {
+    border-color: var(--color-signal-400);
+  }
+}
+
+/* Короткое движение детали при выборе категории. */
+@media (prefers-reduced-motion: no-preference) {
+  .stop[aria-pressed="true"] .buildings {
+    transform-origin: 50% 92%;
+    animation: build .36s ease-out;
+  }
+  .stop[aria-pressed="true"] .load {
+    animation: lift .6s ease-in-out;
+  }
+  .stop[aria-pressed="true"] .wrench {
+    transform-origin: 25px 46px;
+    animation: tighten .55s ease-in-out;
+  }
+  .stop[aria-pressed="true"] .bolt {
+    animation: flash .56s ease-out;
+  }
+  .stop[aria-pressed="true"] .check {
+    stroke-dasharray: 1;
+    animation: verify .5s ease-out;
+  }
+}
+@keyframes build {
+  from { transform: scaleY(.78); }
+}
+@keyframes lift {
+  50% { transform: translateY(-4px); }
+}
+@keyframes tighten {
+  45% { transform: rotate(-9deg); }
+}
+@keyframes flash {
+  45% { fill: white; filter: drop-shadow(0 0 5px #ffcc69); }
+}
+@keyframes verify {
+  from { stroke-dashoffset: 1; }
+}
+
+/* На телефоне та же шкала идёт вдоль списка, без обрезки названий. */
+@media (width < 44rem) {
+  .selector {
+    --axis: 10px;
+    --art: 35px;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(var(--stops), 1fr);
+    margin-block: -18px 22px;
+  }
+  .stop {
+    align-items: center;
+    justify-content: start;
+    gap: 12px;
+    padding: 9px 5px 9px 30px;
+    font-size: 16px;
+  }
+  .drawing {
+    position: static;
+    translate: none;
+    flex: none;
+  }
+  .track {
+    inset: 0 auto 0 var(--axis);
+    height: auto;
+    width: 5px;
+    border: 0;
+    border-left: 1px solid var(--color-steel-500);
+    background: repeating-linear-gradient(0deg, var(--tick) 0 1px, transparent 1px 8px);
+    mask-image: linear-gradient(transparent, black 8%, black 92%, transparent);
+  }
+  .stop::before {
+    left: var(--axis);
+    top: 50%;
+  }
+  .stop::after {
+    content: "";
+    flex: 1;
+    border-bottom: 1px dotted var(--color-steel-600);
+  }
+  .count {
+    transform: none;
+    order: 1;
+    font-size: 14px;
+  }
+  .platform {
+    top: 0;
+    left: var(--axis);
+    width: 0;
+    height: var(--step);
+    transform: translateY(calc(var(--selected) * 100%));
+  }
+  .platform::after {
+    width: 30px;
+    rotate: 90deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stop, .platform, .drawing {
+    transition: none;
+  }
+  .stop:hover .drawing {
+    transform: none;
+  }
+}

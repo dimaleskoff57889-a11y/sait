@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ArrowRight, X } from "lucide-react";
 import { workLabels, type WorkKind, type WorkObject } from "@/content/site";
+import { PortfolioFilter } from "./PortfolioFilter";
 import { PhotoDeck, type DeckController } from "./PhotoDeck";
 
 function Cover({ item }: { item: WorkObject }) {
@@ -133,23 +134,12 @@ export function ObjectsShowcase({ objects, filterable = false }: {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const visible = filter ? objects.filter((o) => o.work.includes(filter)) : objects;
-  const filters = [null, ...new Set(objects.flatMap((o) => o.work))];
   const columns = visible.length <= 2 ? "" : visible.length === 6 ? "lg:grid-cols-3" : "lg:grid-cols-4";
 
   return (
     <>
       {filterable && ready && (
-        <div role="group" aria-label="Вид работ" className="mb-6 flex flex-wrap gap-2">
-          {filters.map((kind) => (
-            <button type="button" key={kind ?? "all"} aria-pressed={kind === filter}
-              onClick={() => setFilter(kind)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-steel-600 px-3 text-sm font-medium text-steel-100 hover:border-signal-400 aria-pressed:border-signal-500 aria-pressed:bg-signal-500 aria-pressed:text-steel-950 sm:px-4"
-            >
-              {kind ? workLabels[kind] : "Все"}
-              <span className="text-xs tabular-nums opacity-80">{kind ? objects.filter((o) => o.work.includes(kind)).length : objects.length}</span>
-            </button>
-          ))}
-        </div>
+        <PortfolioFilter objects={objects} value={filter} onChange={setFilter} />
       )}
       <p className="sr-only" role="status">Показано объектов: {visible.length}</p>
       <ul className={`grid gap-3 sm:grid-cols-2 sm:gap-4 ${columns}`}>
@@ -171,7 +161,16 @@ export function ObjectsShowcase({ objects, filterable = false }: {
                 </span>
                 <span className="relative flex min-h-24 flex-1 flex-col items-start justify-center gap-1.5 p-3 pr-9 sm:justify-between sm:gap-3 sm:p-5">
                   <span className="text-sm leading-snug font-semibold text-white sm:pr-5 sm:text-lg">{o.name}</span>
-                  <span className="text-xs leading-relaxed text-steel-200 sm:text-sm">{o.work.map((kind) => workLabels[kind]).join(" · ")}</span>
+                  <span className="text-xs leading-relaxed text-steel-200 sm:text-sm">
+                    {o.work.map((kind, index) => (
+                      <span key={kind}>
+                        {index > 0 && " · "}
+                        <span className={kind === filter ? "text-signal-400" : undefined}>
+                          {workLabels[kind]}
+                        </span>
+                      </span>
+                    ))}
+                  </span>
                   <ArrowUpRight aria-hidden className="absolute top-3 right-2 size-5 text-signal-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:top-5 sm:right-4" />
                 </span>
               </summary>
