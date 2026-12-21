@@ -54,17 +54,12 @@ type Direction = { x: number; y: number };
 const RIGHT: Direction = { x: 1, y: 0 };
 
 /**
- * Стопка фотографий. Верхнее фото смахивается пальцем или мышью в любую
- * сторону — вправо, влево, вверх, вниз или наискосок (а ещё кликом,
- * стрелками, клавишами ← →): улетает туда, куда его бросили, и
- * подкладывается в самый низ стопки, остальные поднимаются на шаг.
+ * Стопка фотографий. На сенсорном экране листаем по горизонтали,
+ * вертикальные жесты и масштабирование оставляем браузеру.
+ * Мышью карточку можно бросить в любую сторону.
  *
  * onChange сообщает индекс верхнего фото — так в «Объектах» справа меняются
  * название и описание объекта. controllerRef позволяет показать нужное фото.
- *
- * ⚠️ Чтобы фото можно было смахнуть вверх/вниз на телефоне, у верхней
- * карточки touch-action: none — начать прокрутку страницы пальцем прямо
- * на фото нельзя, только рядом.
  *
  * Порядок хранится как массив индексов: order[0] — верхняя карточка.
  * Карточки не пересоздаются при перестановке (key = индекс фото), поэтому
@@ -152,31 +147,38 @@ export function PhotoDeck({
   }
 
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
-    if (leaving || items.length < 2) return;
+    if (!canFlip || !e.isPrimary || e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     pointer.current = { x: e.clientX, y: e.clientY };
     setDrag({ dx: 0, dy: 0 });
   }
 
   function onPointerMove(e: PointerEvent<HTMLDivElement>) {
-    if (!pointer.current) return;
-    setDrag({
-      dx: e.clientX - pointer.current.x,
-      dy: e.clientY - pointer.current.y,
-    });
+    if (!e.isPrimary || !pointer.current) return;
+    const dx = e.clientX - pointer.current.x;
+    const dy = e.clientY - pointer.current.y;
+    if (e.pointerType === "touch" && Math.abs(dx) <= Math.abs(dy)) return;
+    setDrag({ dx, dy: e.pointerType === "touch" ? 0 : dy });
   }
 
   function onPointerUp(e: PointerEvent<HTMLDivElement>) {
-    if (!pointer.current) return;
+    if (!e.isPrimary || !pointer.current) return;
     const dx = e.clientX - pointer.current.x;
     const dy = e.clientY - pointer.current.y;
     pointer.current = null;
     const distance = Math.hypot(dx, dy);
-    if (distance >= SWIPE_THRESHOLD)
+    if (distance < 6) {
+      next(RIGHT);
+    } else if (e.pointerType === "touch") {
+      setDrag(null);
+      if (Math.abs(dx) < SWIPE_THRESHOLD || Math.abs(dx) <= Math.abs(dy)) return;
+      if (dx > 0) previous();
+      else next({ x: -1, y: 0 });
+    } else if (distance >= SWIPE_THRESHOLD) {
       next({ x: dx / distance, y: dy / distance });
-    else if (distance < 6)
-      next(RIGHT); // простой клик/тап — тоже листает
-    else setDrag(null); // не дотянули — фото возвращается на место
+    } else {
+      setDrag(null);
+    }
   }
 
   function onPointerCancel() {
@@ -228,7 +230,7 @@ export function PhotoDeck({
   if (items.length === 0) return null;
 
   const dark = tone === "dark";
-  const arrowClass = `flex h-10 w-10 items-center justify-center rounded-full border transition ${
+  const arrowClass = `flex h-11 w-11 items-center justify-center rounded-full border transition ${
     dark
       ? "border-steel-600 text-steel-300 hover:border-signal-500 hover:text-signal-400"
       : "border-steel-200 text-steel-600 hover:border-signal-500 hover:text-signal-600"
@@ -263,7 +265,7 @@ export function PhotoDeck({
               // лист делится на две части, как карточки «Узнайте свой подъёмник»:
               // сверху изображение, снизу тёмная полоса с подписью, между ними перелив
               className={`absolute inset-0 flex flex-col overflow-hidden rounded-2xl bg-steel-500 shadow-xl ring-1 shadow-steel-950/20 ring-steel-200 select-none will-change-transform ${
-                isTop ? "cursor-grab touch-none active:cursor-grabbing" : ""
+                isTop ? "cursor-grab touch-pan-y touch-pinch-zoom active:cursor-grabbing" : ""
               }`}
             >
               <div className="relative min-h-0 flex-1 overflow-hidden">

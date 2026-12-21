@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, ChevronDown, ChevronUp } from "lucide-react";
 
-type Floor = { title: string; text: string };
+type Floor = { title: string; text: string; href?: string };
 
 /** Толщина перекрытия, px — совпадает с h-3 у .floor-slab */
 const SLAB = 12;
@@ -284,11 +285,20 @@ export function ServicesShaft({ floors }: { floors: Floor[] }) {
                   </span>
                 </div>
 
-                <div
-                  className={`max-w-xl transition-opacity duration-500 ${lit ? "opacity-100" : "opacity-40"}`}
-                >
-                  <h3 className="font-display text-xl font-extrabold text-steel-900 lg:text-2xl">
-                    {floor.title}
+                <div className="relative min-w-0 max-w-xl">
+                  <h3 className="font-display text-base font-extrabold text-steel-900 min-[350px]:text-lg min-[375px]:text-xl lg:text-2xl">
+                    {floor.href ? (
+                      <Link
+                        href={floor.href}
+                        className="group flex items-start justify-between gap-2 rounded-sm after:absolute after:inset-0 hover:underline hover:decoration-signal-500 hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-steel-600"
+                      >
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{floor.title}</span>
+                        <ArrowUpRight
+                          aria-hidden
+                          className="absolute -top-11 right-0 size-7 shrink-0 rounded-full bg-signal-400 p-1 text-steel-950 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:static sm:mt-0.5"
+                        />
+                      </Link>
+                    ) : floor.title}
                   </h3>
                   <p className="mt-2 text-base leading-relaxed text-steel-600">
                     {floor.text}

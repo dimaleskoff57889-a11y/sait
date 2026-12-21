@@ -65,7 +65,7 @@ export function ServiceHero({ service }: { service: ServiceWithPage }) {
 
           <h1
             style={delay(120)}
-            className="hero-in mt-4 max-w-4xl font-display text-3xl font-extrabold leading-[1.15] sm:text-5xl"
+            className="hero-in mt-4 max-w-4xl font-display text-[clamp(1.5rem,7.6vw,1.875rem)] font-extrabold leading-[1.15] sm:text-5xl"
           >
             {page.h1}
           </h1>
@@ -80,11 +80,11 @@ export function ServiceHero({ service }: { service: ServiceWithPage }) {
             </p>
           ))}
 
-          <div style={delay(400)} className="hero-in mt-9">
+          <div style={delay(400)} className="hero-in mt-7 sm:mt-9">
             <ContactButtons size="lg" />
           </div>
           {has(site.contacts.hours) ? (
-            <p style={delay(480)} className="hero-in mt-2 text-sm text-steel-400">
+            <p style={delay(480)} className="hero-in mt-2 text-sm text-steel-300">
               Звонки {site.contacts.hours}
             </p>
           ) : null}
@@ -269,7 +269,7 @@ export function OtherServices({ service }: { service: ServiceWithPage }) {
             <li key={s.page.slug} data-reveal style={revealDelay(i * 100)}>
               <Link
                 href={servicePath(s)}
-                className="group relative flex flex-col gap-4 pt-7 pb-9 sm:flex-row sm:items-center sm:gap-8 lg:pt-9 lg:pb-11"
+                className="group relative flex flex-col gap-4 pt-7 pb-9 md:flex-row md:items-center md:gap-8 lg:pt-9 lg:pb-11"
               >
                 <span aria-hidden className="floor-slab absolute inset-x-0 bottom-0 h-3" />
 
@@ -295,7 +295,7 @@ export function OtherServices({ service }: { service: ServiceWithPage }) {
                   </span>
                 </span>
 
-                <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-steel-900 underline decoration-signal-500 decoration-2 underline-offset-4 sm:ml-auto">
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-steel-900 underline decoration-signal-500 decoration-2 underline-offset-4 md:ml-auto">
                   {s.page.linkText}
                   <ArrowRight
                     aria-hidden

@@ -35,7 +35,9 @@ export function MessengerButtons({
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const box = size === "lg" ? "h-[52px] w-[52px]" : "h-11 w-11";
+  const box = size === "lg"
+    ? "size-11 min-[350px]:size-12 min-[380px]:size-13"
+    : "size-11";
   const telegramUrl = telegram.trim() ? `https://t.me/${telegram.trim()}` : `https://t.me/${phoneRaw}`;
 
   async function copyForMax() {
@@ -61,7 +63,7 @@ export function MessengerButtons({
   const maxClass = `relative flex ${box} items-center justify-center rounded-xl transition hover:-translate-y-0.5`;
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2 min-[380px]:gap-3">
       <a
         href={telegramUrl}
         target="_blank"

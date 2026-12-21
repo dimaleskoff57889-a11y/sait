@@ -34,7 +34,7 @@ export function Section({
             data-reveal
             className={`mb-10 max-w-2xl ${centered ? "mx-auto text-center" : ""} ${titleClassName}`}
           >
-            <h2 className="font-display text-2xl font-extrabold sm:text-3xl">
+            <h2 className="font-display text-[clamp(1.25rem,6.1vw,1.5rem)] font-extrabold sm:text-3xl">
               {title}
             </h2>
             {lead ? (

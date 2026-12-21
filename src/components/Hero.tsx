@@ -25,7 +25,7 @@ export function Hero() {
 
       <div aria-hidden className="blueprint-grid absolute inset-0" />
 
-      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-24 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-10 sm:px-6 sm:py-24 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div>
           <div className="hero-in flex items-center gap-2 text-sm text-steel-300">
             <MapPin className="h-4 w-4 text-signal-500" aria-hidden />
@@ -37,7 +37,7 @@ export function Hero() {
 
           <h1
             style={delay(120)}
-            className="hero-in mt-4 max-w-3xl font-display text-3xl font-extrabold leading-[1.15] sm:text-5xl"
+            className="hero-in mt-4 max-w-3xl font-display text-[clamp(1.5rem,7.6vw,1.875rem)] font-extrabold leading-[1.15] sm:text-5xl"
           >
             {site.hero.title}
           </h1>
@@ -45,12 +45,12 @@ export function Hero() {
           {/* Подзаголовок на странице не показываем (убран по просьбе владельца 30.09):
               site.hero.subtitle остался только описанием для поисковиков и превью ссылки */}
 
-          <div style={delay(360)} className="hero-in mt-9">
+          <div style={delay(360)} className="hero-in mt-7 sm:mt-9">
             <ContactButtons size="lg" />
           </div>
 
           {has(site.contacts.hours) ? (
-            <p style={delay(480)} className="hero-in mt-2 text-sm text-steel-400">
+            <p style={delay(480)} className="hero-in mt-2 text-sm text-steel-300">
               Звонки {site.contacts.hours}
             </p>
           ) : null}

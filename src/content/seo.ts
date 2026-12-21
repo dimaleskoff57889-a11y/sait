@@ -17,7 +17,7 @@ export const servicePages: ServiceWithPage[] = (site.services as Service[]).filt
   (s): s is ServiceWithPage => s.page !== undefined,
 );
 
-export const servicePath = (s: ServiceWithPage) => `/${s.page.slug}/`;
+export const servicePath = (s: Pick<ServiceWithPage, "page">) => `/${s.page.slug}/`;
 
 /** Абсолютный адрес: для разметки и IndexNow нужны полные ссылки */
 export const absolute = (path: string) => `${site.url}${path}`;

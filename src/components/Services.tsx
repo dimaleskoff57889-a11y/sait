@@ -1,4 +1,5 @@
 import { site, has } from "@/content/site";
+import { servicePath } from "@/content/seo";
 import { Section } from "./Section";
 import { ServicesShaft } from "./ServicesShaft";
 
@@ -17,7 +18,11 @@ export function Services() {
       {/* На телефоне этажи ближе к заголовку — отступ под заголовком там слишком велик */}
       <div className="-mt-8 lg:mt-0">
         <ServicesShaft
-          floors={site.services.map(({ title, text }) => ({ title, text }))}
+          floors={site.services.map(({ title, text, page }) => ({
+            title,
+            text,
+            href: page ? servicePath({ page }) : undefined,
+          }))}
         />
       </div>
 
