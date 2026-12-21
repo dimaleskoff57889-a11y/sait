@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="160" viewBox="0 0 232 160" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#a6c1d8" stroke-width="1.25">
+  <defs>
+    <g id="wheel">
+      <circle r="22" fill="#101e2c"/>
+      <circle r="18.5" stroke="#567289" stroke-width="4" stroke-dasharray="2 3"/>
+      <circle r="13" fill="#334d65"/>
+      <circle r="9" stroke="#ffb820"/>
+      <circle r="4" fill="#132538"/>
+      <path d="M0 -7v1m0 12v1M-7 0h1m12 0h1"/>
+    </g>
+    <g id="box" stroke="#ffce72">
+      <path d="M0 0h33v30H0Z" fill="#a96921"/>
+      <path d="m0 0 10-4h33L33 0Z" fill="#e69f41"/>
+      <path d="m33 0 10-4v30l-10 4Z" fill="#794415"/>
+      <path d="m14 0 10-4h6L20 0v9h-6Z" fill="#68401c" stroke="none"/>
+      <path d="M4 23h10M4 26h6" stroke-width="1"/>
+    </g>
+  </defs>
+  <!-- Опорная плоскость и дальние колёса -->
+  <path d="M1 154h230m-204-5h188M65 158h94" stroke="#58758f" stroke-width=".9"/>
+  <ellipse cx="149" cy="151" rx="79" ry="3" stroke="none" fill="#0d1b2b"/>
+  <circle cx="124" cy="124" r="22" fill="#101e2c"/>
+  <circle cx="201" cy="129" r="17" fill="#101e2c"/>
+  <!-- Мачта с гидроцилиндром -->
+  <path d="M82 124V12l9-4v111Z" fill="#2d4960"/>
+  <path d="M77 12h6v112h-6zm15 10h5v99h-5z" fill="#43647f"/>
+  <path d="M87 16v100m-10-88h14m-14-6h14m-14 40h14m-14 6h14" stroke="#7491ab"/>
+  <path d="M84 101V18a5.5 5.5 0 1 1 11 0v43" stroke="#ffbb34" />
+  <path d="M90 62h9v39h-9Z" fill="#385168"/>
+  <path d="m94 90 23 37h-8L91 99Z" fill="#4c6981"/>
+  <!-- Груз на вилах -->
+  <use href="#box" x="5" y="75"/><use href="#box" x="38" y="75"/>
+  <use href="#box" x="22" y="45"/>
+  <path d="M3 105h68l8-3v5l-8 3H3Zm3 5h8v4H6zm28 0h8v4h-8zm26 0h8v4h-8z" fill="#506e86"/>
+  <path d="M1 114h70V81h5v37H9Z" fill="#758fa6"/>
+  <path d="M76 84h11v9H76Zm0 18h11v9H76Z" fill="#253b52"/>
+  <!-- Каркас кабины и дальняя стойка -->
+  <path d="m123 44 10-14h57l7 7 11 67h-10l-11-67h-49l-21 56h-9Z" fill="#263e55" stroke="#6687a4"/>
+  <path d="M113 105h80V77h-11l-3 15h-66Z" fill="#14273b"/>
+  <path d="M116 81 132 34h54l12 69h-47Z" fill="#6794b2" fill-opacity=".08" stroke="none"/>
+  <path d="M119 97 134 76m-8-5 16 10m-15-7 14 9" stroke-width="3"/>
+  <path d="M162 101V89m-12-2v-4h21l4-22 6 1-3 25-4 3h-21Z" fill="#21374c" stroke-width="2"/>
+  <path d="M107 97 127 36l4-3h53l5 4 11 62-6 1-11-61h-50l-19 60Z" fill="#41617c"/>
+  <path d="m125 35 6-7h57l6 7Zm40-7v-4h13v4Z" fill="#2b485e"/>
+  <path d="M168 24v-5q3-6 7 0v5Z" fill="#ffb31c" stroke="#ffce6b"/>
+  <path d="M171 12V8m-8 7-3-3m20 3 3-3" stroke="#ffb31c"/>
+  <!-- Противовес, крыло, ступень -->
+  <path d="M99 103h44l8 7h15V94h35l16 7 4 24-11 13H104Z" fill="#2a445d"/>
+  <path d="M144 99h20v16h-13v-7Zm5 22h23v5h-21Z" fill="#16293a"/>
+  <g stroke="#ffc344">
+    <path d="M162 97V84h32l5 7h14l8 8v17h-9a23 23 0 0 0-40 12h-23l-2-9h16Z" fill="#bd790f"/>
+    <path d="M162 95h51l8 6v7h-54Zm-56-9h14l21 8 13 19-6 4-10-15-19-7h-13Z" fill="#ffb31c"/>
+    <path d="M171 87h17m-19 19h21m-21 4h12" stroke="#573e1d"/>
+  </g>
+  <path d="M108 101q25-9 37 18l6 17h20q0-24 22-24 18 0 22 17h8v-9h-9" fill="#193049"/>
+  <path d="M92 121h12m-5-6h9m111-16v6" stroke="#ffc249" stroke-width="3"/>
+  <use href="#wheel" x="120" y="132"/>
+  <use href="#wheel" transform="translate(193 136) scale(.8)"/>
+</svg>

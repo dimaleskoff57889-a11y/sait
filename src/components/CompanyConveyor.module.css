@@ -1,0 +1,262 @@
+.section {
+  position: relative;
+  color: #edf5fe;
+  background:
+    radial-gradient(ellipse at 63% 75%, #25405b 0, transparent 66%),
+    linear-gradient(110deg, #162332, #19293b);
+}
+
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(#91b9e110 1px, transparent 1px),
+    linear-gradient(90deg, #91b9e110 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(transparent, black 68%, transparent);
+  pointer-events: none;
+}
+
+.layout {
+  position: relative;
+  max-width: 72rem;
+  margin: auto;
+  padding: 21px 24px 32px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto auto;
+  grid-template-areas: "title ruler more buttons" "scene scene scene scene";
+  gap: 16px 21px;
+}
+
+.title {
+  grid-area: title;
+  scroll-margin-top: clamp(8rem, 36vh, 22rem);
+  font: 800 clamp(16px, 1.9vw, 21px)/1.35 var(--font-display);
+  letter-spacing: -.025em;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.title::before {
+  content: "";
+  width: 23px;
+  height: 8px;
+  background: repeating-linear-gradient(-55deg, #ffb31c 0 3px, transparent 3px 6px);
+}
+
+.ruler {
+  grid-area: ruler;
+  position: relative;
+  height: 6px;
+  margin-top: 5px;
+  border-top: 1px solid #536e88;
+  background: repeating-linear-gradient(90deg,#536e88 0 1px,transparent 1px 9px);
+  mask-image: linear-gradient(to right, #000, #0008);
+}
+.ruler::after {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 4px;
+  top: -2px;
+  background: #91aac2;
+}
+
+.more {
+  grid-area: more;
+  white-space: nowrap;
+  font-size: 15px;
+  color: #b7c8da;
+}
+
+.buttons {
+  grid-area: buttons;
+  display: flex;
+  margin-inline: -5px;
+}
+.buttons button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #cedeed;
+  cursor: pointer;
+  border-radius: 50%;
+  outline-color: var(--color-signal-400);
+}
+.buttons button::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: inherit;
+  border: 1px solid #57738e;
+  background: #162637;
+}
+.buttons svg { position: relative; }
+.buttons .play { color: var(--color-signal-400); }
+.play svg { fill: currentColor; }
+.buttons .play::before { border-color: currentColor; }
+.buttons button:is(:hover, :focus-visible) { color: #152537; }
+.buttons button:is(:hover, :focus-visible)::before {
+  background: #ffb31c;
+  border-color: #ffb31c;
+}
+
+.scene {
+  grid-area: scene;
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5%;
+  min-width: 0;
+}
+.belt {
+  --slot: 25%;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.truck {
+  width: 19.5%;
+  flex: none;
+  aspect-ratio: 232/160;
+  background: url(/company-forklift.svg) center/contain no-repeat;
+  margin-bottom: -5px;
+}
+
+.track {
+  display: flex;
+  transform: translateX(calc(-1 * var(--slot)));
+}
+.slot {
+  container-type: inline-size;
+  flex: none;
+  width: var(--slot);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+.crate {
+  width: 95%;
+  aspect-ratio: 2;
+  background: url(/company-crate.svg) center/contain no-repeat;
+  padding: 0 20% 1% 11%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3.25cqw;
+}
+.label {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 1cqw;
+  background: #f9fcff;
+  border-radius: 1.6cqw;
+  color: #92afc9;
+}
+.label[data-dark=true] {
+  background: transparent;
+  padding: 0;
+}
+.label img {
+  height: 14.5cqw;
+  width: auto;
+  max-width: 29cqw;
+  object-fit: contain;
+}
+.label img.emblem {
+  width: 17cqw;
+  height: 17cqw;
+  object-fit: cover;
+  object-position: left;
+}
+.name {
+  font: 800 7.7cqw/1.1 var(--font-display);
+  letter-spacing: -.025em;
+  color: white;
+}
+
+.frame {
+  position: relative;
+  height: 42px;
+  border-bottom: 1px solid #638099;
+  background: url(/conveyor-support.svg) left bottom/var(--slot) 27px repeat-x;
+}
+.rollers {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 17px;
+  border: 1px solid #8daac3;
+  border-radius: 9px;
+  box-shadow: inset 0 2px #405d75, inset 0 -2px #405d75;
+  background:
+    radial-gradient(circle,#9ebbd4 0 1px,#142538 1.5px 3.5px,#7091ad 4px 4.7px, transparent 5.2px)
+      center/18px 100%, #17283b;
+}
+.frame span {
+  position: absolute;
+  top: 0;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1px solid #ffbc2b;
+  background: radial-gradient(circle,#ffb31c 0 2px, #192939 2.5px 4px,transparent 4.5px),
+    conic-gradient(#ffb31c 12%,#1d334a 12% 50%,#ffb31c 50% 62%,#1d334a 62%);
+  box-shadow: 0 0 0 2px #19293b;
+}
+.frame span:last-child { right: 0; }
+
+@keyframes forward {
+  to { transform: translateX(calc(-2 * var(--slot))); }
+}
+@keyframes backward {
+  to { transform: translateX(0); }
+}
+@keyframes turn {
+  to { transform: rotate(-3turn); }
+}
+
+.scene[data-move="1"] .track { animation-name: forward; }
+.scene[data-move="-1"] .track { animation-name: backward; }
+.scene:not([data-move="0"]) .frame span { animation-name: turn; }
+.scene[data-move="-1"] .frame span { animation-direction: reverse; }
+.track, .frame span {
+  animation-duration: 1.1s;
+  animation-timing-function: cubic-bezier(.44,0,.36,1);
+  animation-fill-mode: both;
+}
+.scene[data-manual="true"] :is(.track, .frame span) { animation-duration: .53s; }
+.scene[data-hold="true"] :is(.track, .frame span) { animation-play-state: paused; }
+
+@media (width < 57rem) {
+  .truck { display: none; }
+}
+@media (width < 45rem) {
+  .layout {
+    max-width: 540px;
+    padding: 25px 16px 15px;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "title title title" "scene scene scene" "more ruler buttons";
+    gap: 14px;
+  }
+  .title { font-size: clamp(15px,4.7vw,20px); gap: 10px; }
+  .title::before { width: 19px; height: 7px; }
+  .more { font-size: 14px; }
+  .ruler::after { display:none; }
+  .belt { --slot: 50%; }
+  .frame { height:35px; background-size: 50% 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buttons .play { display:none; }
+  .track, .frame span { animation: none !important; }
+}
+@media (scripting: none) {
+  .buttons { display:none; }
+  .track { transform: none; flex-wrap:wrap; row-gap: 12px; }
+  .slot:is(:first-child,:last-child) { display:none; }
+}

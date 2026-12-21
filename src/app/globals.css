@@ -286,32 +286,6 @@ body {
   mask-image: linear-gradient(to bottom, black 20%, transparent);
 }
 
-/* ---------- Бегущая строка компаний ---------- */
-@keyframes ticker {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.ticker {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 8%,
-    black 92%,
-    transparent
-  );
-}
-
-/* Медленнее, чем была (45 с): логотипы крупнее, ленту читают, а не провожают глазами */
-.ticker-track {
-  animation: ticker 80s linear infinite;
-}
-
-.ticker:hover .ticker-track {
-  animation-play-state: paused;
-}
-
 /* ---------- Пауза анимаций за экраном (AnimationPauser) ----------
    Блок ушёл с экрана — его бесконечные анимации (лента, чертёж, кольца,
    бегущая строка) встают и не тратят процессор; вернулся — идут дальше. */
@@ -790,7 +764,6 @@ body {
   .hazard-march::before,
   .phone-ring,
   .cta-ping::after,
-  .ticker-track,
   .tg-fly,
   .max-pulse,
   .object-swap,
