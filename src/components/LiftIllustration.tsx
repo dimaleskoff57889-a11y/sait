@@ -1,302 +1,240 @@
-/**
- * Интерактивная схема грузового шахтного подъёмника.
- *
- * Анимация (классы в globals.css):
- *  - при загрузке чертёж «прорисовывается»: линии .lift-draw тянутся,
- *    детали .lift-fade проявляются;
- *  - через 2,2 с платформа начинает ходить между этажами (.lift-cabin),
- *    лампа на шкафу управления горит во время хода (.lift-led).
- * При prefers-reduced-motion всё сразу нарисовано и стоит на месте.
- *
- * Подсветка и зоны выбора связаны с кнопками LiftExplorer.
- * Система координат механизма сохранена, по бокам добавлено место для подписей.
- *   пол 1 этажа — y=466, перекрытие 2 этажа — y=246, ход платформы — 220.
- */
-
-import type { CSSProperties } from "react";
+import { useId, type ReactNode, type Ref } from "react";
 import type { LiftPart } from "@/content/site";
 
-const C = {
-  line: "#7d92a8", // steel-400
-  bright: "#a8b8c8", // steel-300
-  dim: "#5c748c", // steel-500
-  fill: "#2b3746", // steel-800
-  deep: "#1d2734", // steel-900
-  signal: "#f59e0b", // signal-500
+// Одна проекция у шахты, подвижной рамы и ящиков. Передняя грань
+// опускается на .18 по X, боковая поднимается на .36 по глубине.
+const line = "#abc8e2";
+const dim = "#6b89a5";
+const steel = "#385774";
+const light = "#597996";
+const deep = "#102235";
+const amber = "#ffb31c";
+const darkGold = "#81511f";
+export const travel = 161;
+
+type BoxProps = {
+  x: number; y: number; w: number; h: number; depth: number;
+  face?: string; side?: string; top?: string;
+  children?: ReactNode; flank?: ReactNode;
 };
 
-const label = {
-  fill: C.line,
-  fontSize: 11,
-  fontWeight: 600,
-  letterSpacing: "0.1em",
-} as const;
-
-/** Задержка появления слоя, мс */
-const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
-
-/** Линия, которая «прорисовывается»: path, а не line — pathLength у path поддерживают все браузеры */
-function DrawPath({
-  path,
-  delay,
-  stroke = C.line,
-  width = 1.5,
-  dash,
-}: {
-  path: string;
-  delay: number;
-  stroke?: string;
-  width?: number;
-  dash?: boolean;
-}) {
-  if (dash) {
-    // Пунктир нельзя совместить с прорисовкой через dasharray — просто проявляем
-    return (
-      <path
-        d={path}
-        className="lift-fade"
-        style={d(delay)}
-        fill="none"
-        stroke={stroke}
-        strokeWidth={width}
-        strokeDasharray="3 3"
-      />
-    );
-  }
+// x,y — нижний левый угол фасада, вложенные детали — от его верха.
+function Box({ x, y, w, h, depth, face = steel, side = deep, top = light, children, flank }: BoxProps) {
+  const rise = depth * .36;
+  const drop = w * .18;
   return (
-    <path
-      d={path}
-      pathLength={1}
-      className="lift-draw"
-      style={d(delay)}
-      fill="none"
-      stroke={stroke}
-      strokeWidth={width}
-    />
-  );
-}
-
-/** Сигнальная рамка выбранного узла */
-function Focus({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
-  return (
-    <g className="lift-fade" style={d(0)}>
-      <rect
-        className="lift-focus"
-        x={x}
-        y={y}
-        width={w}
-        height={h}
-        rx="6"
-        fill={C.signal}
-        fillOpacity="0.2"
-        stroke={C.signal}
-        strokeWidth="2"
-        strokeDasharray="5 4"
-      />
+    <g transform={`translate(${x} ${y-h})`}>
+      <path d={`M0 0l${depth} ${-rise} ${w} ${drop} ${-depth} ${rise}Z`} fill={top} />
+      <g transform={`translate(${w} ${drop}) matrix(1 -.36 0 1 0 0)`}>
+        <rect width={depth} height={h} fill={side} />
+        {flank}
+      </g>
+      <g transform="matrix(1 .18 0 1 0 0)">
+        <rect width={w} height={h} fill={face} />
+        {children}
+      </g>
     </g>
   );
 }
 
-export function LiftIllustration({
-  active,
-  onSelect,
-}: {
+function Crate({ x, y, w, h, depth }: BoxProps) {
+  return (
+    <Box x={x} y={y} w={w} h={h} depth={depth} face="#ad6e27" top="#ffbf52" side="#694221"
+      flank={<path d={`M${depth*.35} 2v${h-4}M${depth*.8} 2v${h-4}`} stroke="#d39852" />}>
+      <rect x={w*.4} width={w*.2} height={h*.3} fill="#744015" stroke="none" />
+      <path d={`M5 ${h-6}h11m-11-3h11`} stroke="#ffd681" strokeWidth="1.5" />
+    </Box>
+  );
+}
+
+function Motor({ drum }: { drum: Ref<SVGGElement> }) {
+  return (
+    <>
+      <Box x={164} y={81} w={126} h={8} depth={57} face="#1b3148" />
+      <Box x={176} y={70} w={44} h={26} depth={21} face="#304962" flank={<path d="M1 4h19M1 19h19" />}>
+        <path d="M6 3v20M12 3v20M18 3v20M24 3v20M30 3v20M36 3v20" />
+      </Box>
+      <Box x={220} y={74} w={25} h={18} depth={13} face={deep} />
+      <g transform="translate(257 64) skewY(10)">
+        <path d="M0-20l24-12a20 20 0 0 1 16 37L0 20Z" fill={steel}/>
+        {[6,12,18,24].map(x => <path key={x} d={`M${x} ${-20-x*.5}a20 20 0 0 1 12 36`} />)}
+        <circle r="20" fill={deep} />
+        <circle r="15" fill={steel} />
+        <g ref={drum}>
+          <path d="M0 -14V14M-14 0H14" strokeWidth="2" />
+          <circle r="6" fill={light} />
+          <circle cx="0" cy="-10" r="2" stroke="none" fill={amber} />
+        </g>
+      </g>
+    </>
+  );
+}
+
+function Cabinet() {
+  return (
+    <g>
+      <path d="M352 136v-27l-44-8V66l-22-4M375 135V98l-61-11V61l-30-6" fill="none" strokeWidth="2" />
+      <Box x={317} y={182} w={54} h={68} depth={26} face="#273f59" flank={<path d="M5 46h16m-16 5h16m-16 5h16" />}>
+        <rect x="5" y="5" width="44" height="58" fill={steel} />
+        <rect x="10" y="12" width="16" height="10" fill={deep}/>
+        <circle className="motion-light" cx="39" cy="17" r="3" fill={amber} stroke="none" />
+        <path d="M7 28H48M11 40v10" />
+        <path d="M34 32 22 47h8l-3 11 13-16h-9Z" fill={amber} stroke="none"/>
+      </Box>
+    </g>
+  );
+}
+
+function Station() {
+  return (
+    <>
+      <path d="M354 180v30l-14 5v8" strokeWidth="3" />
+      <Box x={328} y={262} w={24} h={43} depth={10} face="#2d455e">
+        <circle cx="12" cy="12" r="7" fill={deep} />
+        <circle cx="12" cy="30" r="7" fill={deep} />
+        <path d="M8 14l4-5 4 5ZM8 28l4 5 4-5Z" fill={amber} stroke="none" />
+      </Box>
+    </>
+  );
+}
+
+function Platform({ stripe }: { stripe: string }) {
+  return (
+    <>
+      <path d="M247 -240V298M256 -240V298" strokeWidth="2" />
+      <Box x={240} y={304} w={20} h={10} depth={10} />
+      <Box x={174} y={406} w={126} h={93} depth={51} face="#112537" side="#20354b" top={steel}>
+        <path d="M4 5h118v78H4ZM4 5l118 78M4 83 122 5" stroke={dim} />
+      </Box>
+      <Box x={167} y={419} w={141} h={13} depth={65} face={stripe} side="#81511e" top="#2c455d"
+        flank={<path d="M3 6h59" stroke={amber} strokeWidth="2" />} />
+      <Box x={184} y={405} w={99} h={9} depth={38} face={light}>
+        <path d="M8 5h35m12 0h35" stroke={deep} strokeWidth="4" />
+      </Box>
+      <g stroke="#ffd078">
+        <Crate x={187} y={396} w={47} h={37} depth={35} />
+        <Crate x={236} y={405} w={44} h={32} depth={33} />
+        <Crate x={198} y={360} w={46} h={32} depth={32} />
+      </g>
+      {[168,299].map((x,i) => (
+        <g key={x} transform={`translate(${x} ${i*24})`}>
+          <Box x={0} y={406} w={9} h={94} depth={10} />
+          <path d="M4 317v84" stroke={dim} />
+          <path d="M-3 319H12v8H-3ZM-3 392H12v8H-3Z" fill={light} />
+        </g>
+      ))}
+      <Box x={167} y={317} w={141} h={9} depth={65} top="#29445d" />
+    </>
+  );
+}
+
+// Точки выносок также задают центры кнопок в LiftExplorer.
+export const pins: Record<LiftPart, { x: number; y: number; path: string }> = {
+  drive: { x: 65, y: 58, path: "H127L153 53H179" },
+  cabinet: { x: 492, y: 67, path: "H440L385 129H369" },
+  guides: { x: 65, y: 196, path: "H130L144 182H168" },
+  station: { x: 492, y: 191, path: "H436L386 242H351" },
+  platform: { x: 65, y: 344, path: "H111L137 318M137 268V420M132 268h10M132 420h10" },
+};
+
+export function LiftIllustration({ active, onSelect, cabin, drum }: {
   active: LiftPart;
   onSelect: (id: LiftPart) => void;
+  cabin: Ref<SVGGElement>;
+  drum: Ref<SVGGElement>;
 }) {
-  const lit = (part: LiftPart) => active === part;
-  // Те же узлы доступны с клавиатуры через HTML-кнопки вокруг схемы.
-  const target = (part: LiftPart) => ({
-    onClick: () => onSelect(part),
-    className: "cursor-pointer",
-    fill: "transparent",
+  const uid = useId();
+  const mesh = `url(#${uid}-mesh)`;
+  const stripe = `url(#${uid}-stripe)`;
+  const color = (key: LiftPart) => active === key ? amber : line;
+  // Дублирующие HTML-кнопки с подписями доступны с клавиатуры.
+  const part = (key: LiftPart) => ({
+    stroke: color(key), onClick: () => onSelect(key), className: "cursor-pointer",
   });
 
   return (
-    <svg
-      viewBox="-30 0 480 494"
-      className="block w-full"
-      role="img"
-      aria-label="Схема грузового шахтного подъёмника: шахта, направляющие, привод, шкаф управления, пост вызова и платформа с грузом"
-    >
+    <svg viewBox="0 0 560 480" className="block w-full" role="img"
+      aria-label="Шахтный грузовой подъёмник с приводом, направляющими и платформой с грузом"
+      fill="none" stroke={line} strokeWidth="1.3" strokeLinejoin="round">
       <defs>
-        <pattern id="lift-mesh" width="8" height="8" patternUnits="userSpaceOnUse">
-          <path d="M8 0H0V8" fill="none" stroke={C.dim} strokeOpacity="0.28" strokeWidth="0.6" />
+        <pattern id={uid+"-mesh"} width="10" height="10" patternUnits="userSpaceOnUse">
+          <path d="M0 10 10 0M0 0 10 10" stroke={dim} strokeWidth=".65" opacity=".58" />
         </pattern>
-        <pattern
-          id="lift-hatch"
-          width="7"
-          height="7"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <line x1="0" y1="0" x2="0" y2="7" stroke={C.dim} strokeOpacity="0.7" strokeWidth="1.2" />
+        <pattern id={uid+"-stripe"} width="18" height="14" patternUnits="userSpaceOnUse">
+          <rect width="18" height="14" fill={deep} stroke="none" />
+          <path d="M-9 14 0 0H9L0 14ZM9 14 18 0H27L18 14Z" stroke="none" fill={amber} />
         </pattern>
-        <pattern
-          id="lift-hazard"
-          width="12"
-          height="12"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <rect width="12" height="12" fill={C.deep} />
-          <rect width="6" height="12" fill={C.signal} />
-        </pattern>
-        {/* Трос виден только ниже барабана — выше его срезает этот клип */}
-        <clipPath id="lift-below-drum">
-          <rect x="0" y="87" width="420" height="433" />
-        </clipPath>
+        <clipPath id={uid+"-ropes"}><path d="M110 86H420V465H110Z" /></clipPath>
       </defs>
 
-      {/* 1. Перекрытие 2 этажа и пол 1 этажа */}
-      <g className="lift-fade" style={d(150)}>
-        <rect x="0" y="246" width="130" height="14" fill="url(#lift-hatch)" />
-        <rect x="290" y="246" width="130" height="14" fill="url(#lift-hatch)" />
-        <rect x="0" y="466" width="420" height="18" fill="url(#lift-hatch)" />
-        <text x="16" y="236" {...label}>2 ЭТАЖ</text>
-        <text x="16" y="456" {...label}>1 ЭТАЖ</text>
+      {/* Линии проекции и примыкающие перекрытия */}
+      <g stroke={dim} opacity=".53" strokeWidth="1">
+        <path d="M26 407 408 476M56 433 310 479M210 478 486 378M282 477 528 388M85 34 385 88M123 71 298 8" />
+        <path strokeDasharray="5 6" d="M151 25V453M407 27V450M16 236 520 327M12 391 487 477M308 304 544 219M282 18v448" />
+        <path d="M21 265l130-47 84 15M21 265v9l130-47 84 15M22 425l129-47 84 15M22 425v9l129-47 84 15" />
+        <path d="M325 295l88 16 99-36-106-19M325 305l88 16 99-36v-10M413 311v10" />
+        <path d="M326 294h123M345 455h104" strokeDasharray="4 4" />
       </g>
-      <DrawPath path="M0 466H420" delay={0} />
-      <DrawPath path="M0 246H130" delay={100} />
-      <DrawPath path="M420 246H290" delay={100} />
-
-      {/* 2. Шахта: сетчатое ограждение, стойки, верхняя балка, связи */}
-      <g className="lift-fade" style={d(350)}>
-        <rect x="138" y="42" width="144" height="424" fill="url(#lift-mesh)" />
-        <rect x="130" y="34" width="8" height="432" fill={C.fill} stroke={C.line} strokeWidth="1.2" />
-        <rect x="282" y="34" width="8" height="432" fill={C.fill} stroke={C.line} strokeWidth="1.2" />
-        <rect x="130" y="34" width="160" height="8" fill={C.fill} stroke={C.line} strokeWidth="1.2" />
+      <path d="M93 422 221 374 460 418 331 468Z" stroke="none" fill="#081727" opacity=".72" />
+      <Box x={134} y={435} w={211} h={11} depth={106} top="#28455f" side={deep} />
+      {/* Задняя стенка, поперечины и диагональные связи */}
+      <g transform="matrix(1 .18 0 1 235 28)" stroke={dim}>
+        <rect width="172" height="365" fill={deep} opacity=".78" />
+        <rect width="172" height="365" fill={mesh} />
+        <path d="M0 0 172 183 0 365M172 0 0 183 172 365M0 184H172" strokeWidth="3" />
       </g>
-      {[110, 180, 320, 390].map((y, i) => (
-        <DrawPath
-          key={y}
-          path={`M138 ${y}H282`}
-          delay={550 + i * 60}
-          stroke={C.dim}
-          width={1}
-        />
-      ))}
-
-      {/* 3. Направляющие с кронштейнами */}
-      <g className="lift-fade" style={d(700)}>
-        <rect x="150" y="96" width="4" height="370" fill={C.bright} fillOpacity="0.85" />
-        <rect x="266" y="96" width="4" height="370" fill={C.bright} fillOpacity="0.85" />
-        {[130, 200, 270, 340, 410].map((y) => (
-          <g key={y} fill={C.line}>
-            <rect x="138" y={y} width="12" height="3" />
-            <rect x="270" y={y} width="12" height="3" />
+      <g transform="matrix(1 -.36 0 1 151 58)" stroke={dim}>
+        <rect width="84" height="366" fill={mesh} />
+        <path d="M0 30 84 190 0 345M0 190H84M0 280H84" strokeWidth="3" />
+      </g>
+      <Box x={231} y={397} w={9} h={372} depth={8} />
+      <Box x={399} y={426} w={10} h={372} depth={7} />
+      <g transform="matrix(1 -.36 0 1 323 89)" stroke={dim}>
+        <rect width="84" height="366" fill={mesh} />
+        <path d="M0 10 84 91 0 182 84 270 0 360M0 90H84M0 182H84M0 270H84" strokeWidth="4" />
+      </g>
+      <g {...part("guides")}>
+        {[162,308].map((x,i) => (
+          <g key={x} transform={`translate(${x} ${i*26})`}>
+            <Box x={1} y={421} w={5} h={341} depth={9} face={active==="guides"? amber : light} />
+            <rect width="24" height="341" x="-7" y="80" fill="transparent" stroke="none" />
           </g>
         ))}
       </g>
-
-      {/* Подсветка направляющих — до платформы, чтобы она проезжала поверх */}
-      {lit("guides") ? (
-        <g className="lift-fade" style={d(0)}>
-          <g className="lift-focus" fill={C.signal}>
-            <rect x="150" y="96" width="4" height="370" />
-            <rect x="266" y="96" width="4" height="370" />
+      <g clipPath={`url(#${uid}-ropes)`}>
+        <g ref={cabin} className="lift-cabin">
+          <g {...part("platform")}>
+            <Platform stripe={stripe} />
+            <path d="M167 306 232 284 371 310V418L307 445 167 420Z" fill="transparent" stroke="none"/>
           </g>
         </g>
-      ) : null}
-
-      {/* 4. Привод: рама, двигатель с рёбрами, редуктор, барабан */}
-      <g className="lift-fade" style={d(900)}>
-        <rect x="138" y="90" width="144" height="6" fill={C.fill} stroke={C.line} />
-        <rect x="152" y="58" width="34" height="30" rx="3" fill={C.fill} stroke={C.bright} strokeWidth="1.2" />
-        {[158, 164, 170, 176, 182].map((x) => (
-          <line key={x} x1={x} y1="62" x2={x} y2="84" stroke={C.line} strokeOpacity="0.8" />
+      </g>
+      {/* Передние стойки и верхняя обвязка */}
+      <g {...part("guides")}>
+        {[149,316].map((x,i) => (
+          <g transform={`translate(${x} ${i*30})`} key={x}>
+            <Box x={0} y={425} w={10} h={371} depth={7} />
+            {[65,144,210,257,339,411].map(y => <circle key={y} cx="5" cy={y} r="1.6" fill={dim} />)}
+            <path d="M-3 418H14v8H-3ZM-2 253H12v7H-2Z" fill={steel} />
+          </g>
         ))}
-        <rect x="186" y="64" width="11" height="20" fill={C.fill} stroke={C.bright} strokeWidth="1.2" />
-        <circle cx="211" cy="74" r="13" fill={C.fill} stroke={C.bright} strokeWidth="1.2" />
-        <circle cx="211" cy="74" r="4" fill={C.line} />
-        <line x1="197" y1="74" x2="186" y2="74" stroke={C.bright} strokeWidth="1.2" />
       </g>
-
-      {/* 5. Шкаф управления — электрическая часть, с лампой хода */}
-      <g className="lift-fade" style={d(1050)}>
-        <rect x="234" y="52" width="32" height="38" rx="2" fill={C.fill} stroke={C.bright} strokeWidth="1.2" />
-        <line x1="240" y1="62" x2="260" y2="62" stroke={C.line} />
-        <line x1="240" y1="68" x2="254" y2="68" stroke={C.line} />
-        <circle className="lift-led" cx="258" cy="82" r="3" fill={C.signal} />
+      <Box x={148} y={61} w={10} h={11} depth={86} />
+      <Box x={317} y={91} w={10} h={11} depth={86} />
+      <Box x={233} y={30} w={180} h={12} depth={6} />
+      <Box x={148} y={88} w={180} h={11} depth={7} />
+      <g {...part("drive")}>
+        <Motor drum={drum} />
+        <rect x="161" y="25" width="146" height="70" fill="transparent" stroke="none" />
       </g>
-
-      {lit("drive") ? <Focus x={145} y={51} w={82} h={42} /> : null}
-      {lit("cabinet") ? <Focus x={228} y={46} w={44} h={50} /> : null}
-
-      {/* 6. Платформа с грузом. Внешняя группа держит клип троса неподвижным
-          и проявляется, внутренняя — ездит. */}
-      <g clipPath="url(#lift-below-drum)" className="lift-fade" style={d(1250)}>
-        <g className="lift-cabin">
-          {/* Тросы от барабана к траверсе */}
-          <line x1="208" y1="-80" x2="208" y2="356" stroke={C.bright} strokeWidth="1.4" />
-          <line x1="214" y1="-80" x2="214" y2="356" stroke={C.bright} strokeWidth="1.4" />
-          <rect x="204" y="354" width="14" height="8" fill={C.fill} stroke={C.bright} />
-
-          {/* Каркас: траверса, стойки, башмаки на направляющих */}
-          <rect x="164" y="370" width="92" height="86" fill={C.deep} fillOpacity="0.88" />
-          <rect x="158" y="362" width="104" height="8" fill={C.fill} stroke={C.bright} strokeWidth="1.2" />
-          <rect x="158" y="370" width="6" height="86" fill={C.fill} stroke={C.bright} />
-          <rect x="256" y="370" width="6" height="86" fill={C.fill} stroke={C.bright} />
-          {[366, 446].map((y) => (
-            <g key={y} fill={C.bright}>
-              <rect x="154" y={y} width="4" height="10" />
-              <rect x="262" y={y} width="4" height="10" />
-            </g>
-          ))}
-
-          {/* Груз на поддоне */}
-          <rect x="174" y="444" width="72" height="4" fill={C.line} />
-          {[178, 205, 232].map((x) => (
-            <rect key={x} x={x} y="448" width="10" height="8" fill={C.line} fillOpacity="0.7" />
-          ))}
-          <rect x="178" y="410" width="32" height="34" fill={C.fill} stroke={C.bright} />
-          <line x1="194" y1="410" x2="194" y2="424" stroke={C.line} />
-          <rect x="212" y="416" width="30" height="28" fill={C.fill} stroke={C.bright} />
-          <line x1="227" y1="416" x2="227" y2="428" stroke={C.line} />
-          <rect x="186" y="380" width="36" height="30" fill={C.fill} stroke={C.bright} />
-          <line x1="204" y1="380" x2="204" y2="392" stroke={C.line} />
-
-          {/* Пол платформы — сигнальная штриховка */}
-          <rect x="156" y="456" width="108" height="10" fill="url(#lift-hazard)" />
-          <rect x="156" y="456" width="108" height="10" fill="none" stroke={C.signal} />
-          {lit("platform") && <Focus x={154} y={358} w={112} h={107} />}
-          <rect {...target("platform")} x="155" y="354" width="110" height="112" />
-        </g>
+      <g {...part("cabinet")}><Cabinet /></g>
+      <g {...part("station")}><Station /></g>
+      <g strokeWidth="1.6" pointerEvents="none">
+        {(Object.keys(pins) as LiftPart[]).map(key => {
+          const {x,y,path} = pins[key];
+          return <path key={key} d={`M${x} ${y}${path}`} stroke={active === key ? amber : "#8fadc8"} />;
+        })}
       </g>
-
-      {/* Кнопочная станция рядом с шахтой на верхнем этаже */}
-      <g className="lift-fade" style={d(800)}>
-        <rect x="292" y="156" width="21" height="43" rx="3" fill={C.fill} stroke={C.bright} />
-        <circle cx="302.5" cy="168" r="5" stroke={C.bright} fill={C.deep} />
-        <circle cx="302.5" cy="186" r="5" stroke={C.signal} fill={C.deep} />
-      </g>
-      {lit("station") && <Focus x={287} y={151} w={31} h={53} />}
-
-      {/* Выноски к подписям. Скоба обозначает весь ход подвижной платформы. */}
-      <g fill="none" strokeWidth="1.5">
-        <path d="M37 69H110L150 74" stroke={lit("drive") ? C.signal : C.dim} />
-        <path d="M383 69H310L266 74" stroke={lit("cabinet") ? C.signal : C.dim} />
-        <path d="M37 178H150" stroke={lit("guides") ? C.signal : C.dim} />
-        <path d="M383 178H313" stroke={lit("station") ? C.signal : C.dim} />
-        <path d="M37 366H112V246H125M112 366V456H125" stroke={lit("platform") ? C.signal : C.dim} />
-      </g>
-
-      {/* 8. Размер: ход платформы между этажами */}
-      <DrawPath path="M292 246H340" delay={1600} stroke={C.dim} width={1} dash />
-      <DrawPath path="M292 466H340" delay={1600} stroke={C.dim} width={1} dash />
-      <DrawPath path="M330 460V252" delay={1650} stroke={C.signal} />
-      <g className="lift-fade" style={d(1950)}>
-        <path d="M330 247l-4 8h8z" fill={C.signal} />
-        <path d="M330 465l-4-8h8z" fill={C.signal} />
-        <text x="0" y="0" transform="translate(348 356) rotate(-90)" textAnchor="middle" {...label}>
-          ХОД ПЛАТФОРМЫ
-        </text>
-      </g>
-      <rect {...target("drive")} x="128" y="35" width="99" height="63" />
-      <rect {...target("cabinet")} x="227" y="35" width="65" height="63" />
-      <rect {...target("guides")} x="125" y="98" width="34" height="368" />
-      <rect {...target("guides")} x="262" y="98" width="26" height="368" />
-      <rect {...target("station")} x="288" y="145" width="45" height="67" />
     </svg>
   );
 }

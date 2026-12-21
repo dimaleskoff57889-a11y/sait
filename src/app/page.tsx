@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Header } from "@/components/Header";
 import { SectionTracker } from "@/components/ActiveSection";
 import { Hero } from "@/components/Hero";
-import { Stats } from "@/components/Stats";
 import { Services } from "@/components/Services";
 import { EquipmentSection } from "@/components/EquipmentGuide";
 import { Objects } from "@/components/Objects";
@@ -57,7 +56,6 @@ export default function Page() {
       <Header home />
       <main>
         <Hero />
-        <Stats />
         <PartnersTicker />
         <Services />
         <EquipmentSection />

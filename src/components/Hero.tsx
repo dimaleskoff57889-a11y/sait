@@ -1,65 +1,54 @@
-import type { CSSProperties } from "react";
-import { MapPin } from "lucide-react";
+import { ArrowDownRight, Clock3, MapPin } from "lucide-react";
 import { site, has } from "@/content/site";
 import { ContactButtons } from "./ContactButtons";
+import { CountUp } from "./CountUp";
 import { LiftDiagram } from "./LiftDiagram";
-
-/** Задержка появления элемента первого экрана, мс */
-const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+import styles from "./Hero.module.css";
 
 export function Hero() {
+  const { title, subject } = site.hero;
+
   return (
-    <section id="top" className="relative overflow-hidden bg-steel-900 text-white">
-      {/* Фото объекта фоном. Пока фото нет — остаётся чистый серо-синий. */}
-      {has(site.hero.photo) ? (
-        <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`/photos/${site.hero.photo}`}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover opacity-25"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-steel-950 via-steel-900/85 to-steel-900/40" />
-        </>
-      ) : null}
-
-      <div aria-hidden className="blueprint-grid absolute inset-0" />
-
-      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-5 px-4 py-9 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-10 lg:py-7">
-        <div>
-          <div className="hero-in flex items-center gap-2 text-sm text-steel-300">
-            <MapPin className="h-4 w-4 text-signal-500" aria-hidden />
-            <span>
-              {site.geo.main}
-              {has(site.geo.trips) ? ` · ${site.geo.trips}` : ""}
-            </span>
+    <section id="top" className={styles.hero}>
+      {has(site.hero.photo) && (
+        <img src={`/photos/${site.hero.photo}`} alt="" className="absolute inset-0 size-full object-cover opacity-20" />
+      )}
+      <div className={styles.grid} aria-hidden />
+      <div className={styles.layout}>
+        <div className={styles.intro}>
+          <div className={`hero-in ${styles.location}`}>
+            <MapPin size={17} aria-hidden />
+            <span>{site.geo.main}</span>
+            {has(site.geo.trips) && <span>{site.geo.trips}</span>}
           </div>
-
-          <h1
-            style={delay(120)}
-            className="hero-in mt-4 max-w-3xl font-display text-[clamp(1.5rem,7.6vw,1.875rem)] font-extrabold leading-[1.15] sm:text-5xl"
-          >
-            {site.hero.title}
+          <h1 className={`hero-in ${styles.title}`}>
+            {title}{" "}<span>{subject}</span>
           </h1>
-
-          {/* Подзаголовок на странице не показываем (убран по просьбе владельца 30.09):
-              site.hero.subtitle остался только описанием для поисковиков и превью ссылки */}
-
-          <div style={delay(360)} className="hero-in mt-7 sm:mt-9">
+          <div className={`hero-in ${styles.contact}`}>
             <ContactButtons size="lg" />
+            {has(site.contacts.hours) && (
+              <p><Clock3 size={15} aria-hidden />Звонки {site.contacts.hours}</p>
+            )}
           </div>
-
-          {has(site.contacts.hours) ? (
-            <p style={delay(480)} className="hero-in mt-2 text-sm text-steel-300">
-              Звонки {site.contacts.hours}
-            </p>
-          ) : null}
         </div>
-
-        <LiftDiagram />
+        <div className={styles.diagram}>
+          <LiftDiagram />
+        </div>
+        <ul className={`hero-in ${styles.stats}`}>
+          {site.stats.filter((s) => has(s.value)).map((s) => (
+            <li key={s.label}>
+              <a href={s.href}>
+                <strong>
+                  {s.countUp ? <CountUp value={s.value} /> : s.value}
+                  <ArrowDownRight aria-hidden size={16} />
+                </strong>
+                <span>{s.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
-
-      <div className="hazard-march h-1.5 w-full" />
+      <div className="hazard-march h-1 w-full" aria-hidden />
     </section>
   );
 }

@@ -1,0 +1,177 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  scroll-margin-top: 4rem;
+  color: white;
+  background:
+    radial-gradient(ellipse at 74% 40%, #25435e 0%, transparent 48%),
+    linear-gradient(110deg, #162332 18%, #1a2a3c 75%, #172333);
+}
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(#91b9e110 1px, transparent 1px),
+    linear-gradient(90deg, #91b9e110 1px, transparent 1px),
+    linear-gradient(#91b9e108 1px, transparent 1px),
+    linear-gradient(90deg,#91b9e108 1px, transparent 1px);
+  background-size: 88px 88px, 88px 88px, 22px 22px, 22px 22px;
+  mask-image: radial-gradient(ellipse 66% 80% at 75% 30%, black 15%, transparent 98%);
+  pointer-events: none;
+}
+.layout {
+  position: relative;
+  --legend: 156px;
+  margin-inline: auto;
+  padding: clamp(24px, 3vw, 42px) 24px;
+  max-width: 72rem;
+  display: grid;
+  align-items: center;
+  grid-template-areas: "intro diagram" "stats diagram";
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 20px clamp(20px, 2.6vw, 36px);
+}
+.intro {
+  grid-area: intro;
+  min-width: 0;
+  container-type: inline-size;
+}
+.location {
+  font-size: clamp(13px, 2.8cqw, 15px);
+  color: #b6c8db;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+}
+.location svg, .contact p svg {color: var(--color-signal-400)}
+.location span:first-of-type {
+  color: #e9f1fb;
+  font-weight: 500;
+}
+.location span+span::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 4px;
+  height: 4px;
+  rotate: 45deg;
+  background: #7d92a8;
+  margin-inline: 3px 11px;
+}
+.title {
+  --d: .08s;
+  margin: clamp(18px, 4.3cqw, 26px) 0 0;
+  font-family: var(--font-display);
+  font-size: 9.05cqw;
+  line-height: 1.115;
+  font-weight: 800;
+  letter-spacing: -.032em;
+  text-wrap: balance;
+}
+.title span {
+  display:block;
+  color: #ffb31c;
+}
+.contact {
+  --d: .18s;
+  margin-top: clamp(24px, 7cqw, 42px);
+}
+.contact p {
+  margin-top: 13px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color: #b6c8db;
+  font-size:14px;
+}
+.diagram {
+  grid-area: diagram;
+  min-width: 0;
+  margin-block: -12px;
+}
+.stats {
+  --d: .25s;
+  grid-area: stats;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr .95fr;
+  align-self: end;
+  min-height: calc(var(--legend) - 12px);
+  gap: 10px;
+  position:relative;
+  border-top: 1px solid #536e88;
+  padding-bottom: 14px;
+}
+.stats::before {
+  position:absolute;
+  content:"";
+  inset: 0 0 auto;
+  height: 6px;
+  background: repeating-linear-gradient(90deg,#536e88 0 1px, transparent 1px 9px);
+  pointer-events: none;
+}
+.stats a {
+  position:relative;
+  display:block;
+  padding: 26px 0 4px;
+  color: #b7c8da;
+  font-size: clamp(12px, 2.45cqw, 14px);
+  line-height:1.35;
+}
+.stats a::before {
+  content:"";
+  position:absolute;
+  top:-2px;
+  left:0;
+  width:26px;
+  height:4px;
+  background: #8ca4bc;
+  transition: width .3s;
+}
+.stats strong {
+  display:flex;
+  align-items: center;
+  gap: 1cqw;
+  white-space: nowrap;
+  color: #f0f6ff;
+  font: 800 3.9cqw/1.2 var(--font-display);
+  letter-spacing: -.025em;
+  margin-bottom: 6px;
+}
+.stats svg { width:3cqw; color:var(--color-signal-400); flex:none; }
+.stats a:is(:hover,:focus-visible)::before {
+  background:var(--color-signal-400);
+  width: 50px;
+}
+.stats a:is(:hover,:focus-visible) strong { color: var(--color-signal-400); }
+@media (45rem <= width < 45.875rem) {
+  .layout {--legend: 171px;}
+}
+@media (45rem <= width < 49rem) {
+  .contact a[href^="tel"] { padding-inline: 16px; }
+  .location { font-size:12px; }
+}
+@media (width < 45rem) {
+  .hero { background: radial-gradient(ellipse at 45% 60%,#264564,transparent 58%), #182737; }
+  .grid {mask-image:linear-gradient(transparent,black 45% 70%,transparent);}
+  .layout {
+    max-width: 540px;
+    grid-template-areas: "intro" "diagram" "stats";
+    grid-template-columns:100%;
+    gap:25px;
+    padding: 30px 16px 21px;
+  }
+  .title {font-size:9cqw}
+  .location {column-gap:6px; font-size:clamp(11px,3.55cqw,14px)}
+  .location span+span::before {margin-inline:0 6px}
+  .contact p {margin-top:10px;font-size:13px;}
+  .diagram {margin: 0;}
+  .stats {padding-bottom:0;min-height:auto;}
+  .stats a {font-size:clamp(11px,3.3cqw,14px)}
+  .stats strong {font-size:3.85cqw;gap:1cqw}
+}
+@media (prefers-reduced-motion: reduce) {
+  .stats a::before {transition:none}
+}

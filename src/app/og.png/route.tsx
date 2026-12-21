@@ -57,7 +57,7 @@ export async function GET() {
               lineHeight: 1.1,
             }}
           >
-            {site.hero.title}
+              {site.hero.title} {site.hero.subject}
           </div>
           <div style={{ display: "flex", marginTop: 28, color: "#a8b8c8", fontSize: 32 }}>
             {`${objects.value} ${objects.label} · ${warranty.value} ${warranty.label}`}
