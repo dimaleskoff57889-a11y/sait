@@ -3,12 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ArrowRight, X } from "lucide-react";
 import { workLabels, type WorkKind, type WorkObject } from "@/content/site";
+import { ObjectDrawing } from "./ObjectDrawing";
+import styles from "./ObjectCard.module.css";
 import { PortfolioFilter } from "./PortfolioFilter";
 import { PhotoDeck, type DeckController } from "./PhotoDeck";
 
 function Cover({ item }: { item: WorkObject }) {
   if (item.photo) {
-    return <img src={`/photos/${item.photo}`} alt="" loading="lazy" className="size-full object-cover" />;
+    return <img src={`/photos/${item.photo}`} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />;
+  }
+  if (item.drawing && item.logos?.length) {
+    return <ObjectDrawing kind={item.drawing} logos={item.logos} />;
   }
   return (
     <span className="flex size-full items-center justify-center flex-col gap-2 bg-white p-2 sm:flex-row sm:p-5">
@@ -102,6 +107,7 @@ function ProjectDialog({ objects, start, onDismiss }: {
               label="Объекты портфолио"
               tone="dark"
               captions={false}
+              pagination="dots"
               controllerRef={deck}
               onChange={setCurrent}
             />
@@ -110,7 +116,6 @@ function ProjectDialog({ objects, start, onDismiss }: {
             <div className="object-swap" key={item.name}>
               <p className="text-sm font-medium text-signal-400">
                 {item.work.map((kind) => workLabels[kind]).join(" · ")}
-                {item.year && ` · ${item.year}`}
               </p>
               <h3 id="project-title" className="my-2 font-display text-lg font-extrabold [overflow-wrap:anywhere] lg:text-2xl">{item.name}</h3>
               <Description item={item} />
@@ -141,12 +146,14 @@ export function ObjectsShowcase({ objects, filterable = false }: {
       {filterable && ready && (
         <PortfolioFilter objects={objects} value={filter} onChange={setFilter} />
       )}
-      <p className="sr-only" role="status">Показано объектов: {visible.length}</p>
+      <p className="sr-only" role="status">
+        {filter ? `Показаны объекты по виду работ «${workLabels[filter]}»` : "Показаны все объекты"}
+      </p>
       <ul className={`grid gap-3 sm:grid-cols-2 sm:gap-4 ${columns}`}>
         {visible.map((o, i) => (
           <li key={o.name} className="min-w-0">
             {/* Без JavaScript описание открывается под заголовком. */}
-            <details className="group h-full overflow-hidden rounded-xl border border-steel-700 bg-steel-800 transition-colors hover:border-signal-400 focus-within:border-signal-400">
+            <details className={styles.card}>
               <summary
                 aria-haspopup={ready ? "dialog" : undefined}
                 onClick={(e) => {
@@ -154,24 +161,22 @@ export function ObjectsShowcase({ objects, filterable = false }: {
                   e.preventDefault();
                   setStart(i);
                 }}
-                className="flex h-full cursor-pointer group-open:h-auto list-none items-stretch outline-offset-[-3px] sm:flex-col [&::-webkit-details-marker]:hidden"
+                className={styles.front}
               >
-                <span className="relative w-[28%] shrink-0 bg-white sm:h-32 sm:w-full">
-                  <span className="absolute inset-0"><Cover item={o} /></span>
+                <span className={styles.sheet} aria-hidden>
+                  <Cover item={o} />
+                  <ArrowUpRight className={styles.arrow} size={19} />
                 </span>
-                <span className="relative flex min-h-24 flex-1 flex-col items-start justify-center gap-1.5 p-3 pr-9 sm:justify-between sm:gap-3 sm:p-5">
-                  <span className="text-sm leading-snug font-semibold text-white sm:pr-5 sm:text-lg">{o.name}</span>
-                  <span className="text-xs leading-relaxed text-steel-200 sm:text-sm">
-                    {o.work.map((kind, index) => (
-                      <span key={kind}>
-                        {index > 0 && " · "}
-                        <span className={kind === filter ? "text-signal-400" : undefined}>
-                          {workLabels[kind]}
-                        </span>
+                <span className={styles.rail} aria-hidden />
+                <span className={styles.info}>
+                  <span className={styles.name}>{o.name}</span>
+                  <span className={styles.work}>
+                    {o.work.map((kind) => (
+                      <span key={kind} className={styles.task} data-selected={kind === filter || undefined}>
+                        {workLabels[kind]}
                       </span>
                     ))}
                   </span>
-                  <ArrowUpRight aria-hidden className="absolute top-3 right-2 size-5 text-signal-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:top-5 sm:right-4" />
                 </span>
               </summary>
               <div className="p-5"><Description item={o} /></div>

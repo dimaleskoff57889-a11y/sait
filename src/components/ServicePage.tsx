@@ -185,7 +185,7 @@ export function ServiceObjects({ service }: { service: ServiceWithPage }) {
       id="objects"
       dark
       title="Объекты"
-      lead="Несколько объектов, где делал эти работы, — из более чем 500 с 2009 года."
+      lead="Выберите объект, чтобы посмотреть состав работ."
     >
       <ObjectsShowcase objects={objects} />
       <p className="mt-8">
@@ -213,8 +213,7 @@ export function ServiceObjects({ service }: { service: ServiceWithPage }) {
 export function OtherServices({ service }: { service: ServiceWithPage }) {
   const others = servicePages.filter((s) => s.page.slug !== service.page.slug);
   if (others.length === 0) return null;
-  const number = (s: Service) =>
-    String((site.services as Service[]).indexOf(s) + 1).padStart(2, "0");
+  const number = (s: Service) => (site.services as Service[]).indexOf(s) + 1;
 
   return (
     // Серый фон: перед ним белый «Как работаю», блоки не должны сливаться
@@ -235,7 +234,7 @@ export function OtherServices({ service }: { service: ServiceWithPage }) {
                   <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-steel-300 bg-white transition-colors duration-300 group-hover:border-signal-500 group-hover:bg-signal-500 group-hover:shadow-[0_0_16px_rgb(245_158_11/0.6)]">
                     <span className="h-2.5 w-2.5 rounded-full bg-steel-300 transition-colors duration-300 group-hover:bg-steel-950" />
                   </span>
-                  <span className="floor-num font-display text-4xl leading-none font-extrabold sm:w-[2.4ch] sm:text-5xl lg:text-6xl">
+                  <span className="floor-num w-[1ch] text-center font-display text-4xl leading-none font-extrabold sm:text-5xl lg:text-6xl">
                     {number(s)}
                   </span>
                 </span>

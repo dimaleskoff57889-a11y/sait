@@ -94,7 +94,7 @@ export function LiftExplorer({ parts, initial }: { parts: Part[]; initial?: Lift
           <div className="flex items-center gap-3">
             <h2 className="font-display text-sm font-extrabold text-white sm:text-base">{part.title}</h2>
             <span className="ml-auto text-xs text-steel-300 tabular-nums" aria-hidden>
-              0{parts.indexOf(part) + 1} / 0{parts.length}
+              {parts.indexOf(part) + 1} / {parts.length}
             </span>
           </div>
           <p className="mt-2 min-h-[60px] text-sm leading-5 text-steel-200">{part.text}</p>

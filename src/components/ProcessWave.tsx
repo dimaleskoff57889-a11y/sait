@@ -368,7 +368,7 @@ export function ProcessWave({ steps }: { steps: Step[] }) {
                     : "bg-steel-900 text-signal-400 group-hover:bg-signal-500 group-hover:text-steel-950"
                 } ${bounce}`}
               >
-                {String(i + 1).padStart(2, "0")}
+                {i + 1}
               </div>
 
               {/* «Готово!» — справа от последнего номера (широкий экран) */}
@@ -542,7 +542,7 @@ function StepsCarousel({
                     : "bg-steel-900 text-signal-400"
                 }`}
               >
-                {String(i + 1).padStart(2, "0")}
+                {i + 1}
               </span>
               <span className="text-xs font-semibold tracking-widest text-steel-500 tabular-nums">
                 {i + 1} / {steps.length}

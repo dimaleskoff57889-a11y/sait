@@ -220,7 +220,7 @@ export function ServicesShaft({ floors }: { floors: Floor[] }) {
               ) : direction === "down" ? (
                 <ChevronDown className="h-3.5 w-3.5" />
               ) : (
-                String(active + 1).padStart(2, "0")
+                active + 1
               )}
             </span>
           </div>
@@ -278,10 +278,10 @@ export function ServicesShaft({ floors }: { floors: Floor[] }) {
                   {/* Номер этажа — украшение, дикторам не нужен */}
                   <span
                     aria-hidden
-                    className="floor-num font-display text-4xl leading-none font-extrabold sm:text-5xl lg:text-7xl"
+                    className="floor-num w-[1ch] text-center font-display text-4xl leading-none font-extrabold sm:text-5xl lg:text-7xl"
                     data-lit={lit ? "" : undefined}
                   >
-                    {String(i + 1).padStart(2, "0")}
+                    {i + 1}
                   </span>
                 </div>
 

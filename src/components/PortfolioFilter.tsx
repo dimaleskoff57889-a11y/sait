@@ -94,12 +94,8 @@ type Props = {
 };
 
 export function PortfolioFilter({ objects, value, onChange }: Props) {
-  const counts = new Map<WorkKind | null, number>([[null, objects.length]]);
-  for (const kind of Object.keys(workLabels) as WorkKind[]) {
-    const count = objects.filter((o) => o.work.includes(kind)).length;
-    if (count) counts.set(kind, count);
-  }
-  const stops = Array.from(counts.keys());
+  const kinds = Object.keys(workLabels) as WorkKind[];
+  const stops = [null, ...kinds.filter((kind) => objects.some((o) => o.work.includes(kind)))];
 
   return (
     <div
@@ -111,19 +107,16 @@ export function PortfolioFilter({ objects, value, onChange }: Props) {
       <span className={styles.track} aria-hidden />
       {stops.map((kind) => {
         const label = kind ? workLabels[kind] : "Все объекты";
-        const count = counts.get(kind);
         return (
           <button
             key={kind ?? "all"}
             type="button"
             aria-pressed={kind === value}
-            aria-label={`${label}, количество объектов — ${count}`}
             className={styles.stop}
             onClick={() => onChange(kind)}
           >
             <Drawing kind={kind} />
             <span className={styles.name}>{label}</span>
-            <span className={styles.count}>{count}</span>
           </button>
         );
       })}

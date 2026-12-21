@@ -10,7 +10,7 @@ export function Objects() {
       id="objects"
       dark
       title="Портфолио"
-      lead="С 2009 года я работал более чем на 500 объектах. Выберите объект, чтобы посмотреть состав работ."
+      lead="Выберите объект, чтобы посмотреть состав работ."
     >
       <ObjectsShowcase objects={site.objects} filterable />
     </Section>

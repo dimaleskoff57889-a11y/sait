@@ -70,6 +70,7 @@ export function PhotoDeck({
   label = "Фотографии",
   tone = "light",
   captions = true,
+  pagination = "counter",
   aspect = "aspect-[4/5]",
   onChange,
   controllerRef,
@@ -81,6 +82,7 @@ export function PhotoDeck({
   tone?: "light" | "dark";
   /** Подпись под фото (полоска как у полароида) */
   captions?: boolean;
+  pagination?: "counter" | "dots";
   /**
    * Пропорции листа (класс Tailwind). В «О мастере» лист выше — под вертикальные
    * фото с телефона: снимок помещается целиком, от верха до пола, без обрезки
@@ -326,12 +328,20 @@ export function PhotoDeck({
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
           </button>
-          <p
-            aria-live="polite"
-            className={`min-w-14 text-center text-sm tabular-nums ${dark ? "text-steel-400" : "text-steel-500"}`}
-          >
-            {shown + 1} / {items.length}
-          </p>
+          {pagination === "dots" ? (
+            <span className="flex items-center justify-center gap-1.5" aria-hidden>
+              {items.map((_, i) => (
+                <span key={i} className={`size-1.5 rounded-full ${shown === i ? "bg-signal-400" : "bg-steel-500"}`} />
+              ))}
+            </span>
+          ) : (
+            <p
+              aria-live="polite"
+              className={`min-w-14 text-center text-sm tabular-nums ${dark ? "text-steel-400" : "text-steel-500"}`}
+            >
+              {shown + 1} / {items.length}
+            </p>
+          )}
           <button
             type="button"
             onClick={() => next(RIGHT)}

@@ -27,9 +27,7 @@
   --metal: var(--color-steel-700);
   display: flex;
   position: relative;
-  align-items: baseline;
   justify-content: center;
-  gap: 5px;
   padding: calc(var(--axis) + 18px) 0 6px;
   color: var(--color-steel-200);
   font-size: clamp(13px, 1.4vw, 17px);
@@ -55,12 +53,6 @@
   background: var(--color-steel-900);
   box-shadow: 0 0 0 4px var(--color-steel-900);
 }
-.count {
-  color: var(--color-steel-300);
-  font-size: max(11px, .73em);
-  font-variant-numeric: tabular-nums;
-  transform: translateY(-.48em);
-}
 .drawing {
   position: absolute;
   top: 0;
@@ -79,9 +71,6 @@
 }
 .stop[aria-pressed="true"] .name {
   font-weight: 600;
-}
-.stop[aria-pressed="true"] .count {
-  color: inherit;
 }
 .stop[aria-pressed="true"] .drawing {
   color: var(--color-signal-500);
@@ -193,16 +182,6 @@
   .stop::before {
     left: var(--axis);
     top: 50%;
-  }
-  .stop::after {
-    content: "";
-    flex: 1;
-    border-bottom: 1px dotted var(--color-steel-600);
-  }
-  .count {
-    transform: none;
-    order: 1;
-    font-size: 14px;
   }
   .platform {
     top: 0;
