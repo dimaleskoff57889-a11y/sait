@@ -1,497 +1,233 @@
-import type { CSSProperties } from "react";
-import { FileSignature, Phone, Ruler, ShieldCheck, Wrench } from "lucide-react";
+import { memo, useId } from "react";
+import { Box, Crate } from "./LiftSolids";
+import styles from "./Process.module.css";
 
-/**
- * Сцена рядом с «Как работаю»: подъёмник собирается по этапам вместе с волной
- * (идея владельца 30.09). stage — тот же, что у волны в ProcessWave:
- *  −1 — пусто (сброс перед новым кругом);
- *   0 «Звонок» — переписка заказчика с мастером, по две реплики (CHAT);
- *   1 «Объём и стоимость» — пунктирный контур будущего подъёмника и замер
- *     с цифрами (MEASURE): двухэтажный шахтный, как в переписке;
- *   2 «Договор» — в договоре по очереди отмечаются работы, сроки, стоимость и
- *     оплата, потом расписываются заказчик и мастер;
- *   3 «Работы» — сборка по порядку: стойки, балка, раскосы, направляющие,
- *     таль, кабина по направляющим, пульт;
- *   4 «Гарантия» — пробный ход кабины вверх-вниз, после него с размаху падает
- *     печать «Гарантия · 1 год», сцена вздрагивает от удара;
- *   5 (N) — готово: лампа на пульте и печать зелёные.
- * Слева — плитки этапов: загораются по мере хода волны, текущая покачивается.
- *
- * Вся анимация — CSS-переходы по атрибуту data-on (см. .scene-* в
- * globals.css): элемент включается, когда волна дошла до своего этапа,
- * задержки внутри «Работ» задают порядок сборки. На сброс всё гаснет разом.
- *
- * Координаты чертежа — viewBox 200×250, земля y=232.
- */
+const panel = "#385874";
+const edge = "#81a4c1";
+const dark = "#102235";
+const amber = "#ffb31c";
+const gold = "#ffd479";
+const copper = "#995516";
 
-const TILES = [Phone, Ruler, FileSignature, Wrench, ShieldCheck];
-
-/**
- * Переписка на этапе «Звонок»: белые — заказчик, оранжевые — мастер.
- * Реплики — иллюстрация, а не обещание: без сроков и цен.
- */
-const CHAT = [
-  { master: false, text: "Здравствуйте! На складе встал грузовой подъёмник." },
-  { master: true, text: "Здравствуйте! Какой подъёмник, сколько этажей?" },
-  { master: false, text: "Шахтный, на два этажа." },
-  { master: true, text: "Приеду, посмотрю на месте и оценю." },
+// Пример разговора виден при выборе первого этапа.
+const chat = [
+  "Здравствуйте! На складе встал грузовой подъёмник.",
+  "Здравствуйте! Какой подъёмник, сколько этажей?",
+  "Шахтный, на два этажа.",
+  "Приеду, посмотрю на месте и оценю.",
 ];
 
-/**
- * Цифры замера — правдоподобные для двухэтажного шахтного грузового
- * подъёмника с талью на 2 т (как на фото из «О мастере»): общая высота
- * конструкции с талью, отметка второго этажа, ширина шахты. Иллюстрация,
- * а не реальный объект. Чертёж: 198 единиц высоты ≈ 5,8 м.
- */
-const MEASURE = {
-  height: "5,8 м",
-  floor: "3,6 м",
-  width: "2,2 м",
-  load: "до 2 т",
-};
-/** y отметки второго этажа: 232 − 3,6 / 5,8 × 198 */
-const FLOOR_Y = 109;
-
-/** Пункты договора — как в тексте этапа «Договор» */
-const CONTRACT = ["Работы", "Сроки", "Стоимость", "Оплата"];
-
-const C = {
-  frame: "#3a4b5d", // steel-700
-  panel: "#475d73", // steel-600
-  line: "#5c748c", // steel-500
-  soft: "#a8b8c8", // steel-300
-  pale: "#cdd7e0", // steel-200
-  signal: "#f59e0b",
-  green: "#10b981",
-};
-
-/** Задержка появления детали при сборке, мс */
-const d = (ms: number) => ({ "--scene-d": `${ms}ms` }) as CSSProperties;
-
-export function AssemblyScene({
-  stage,
-  className = "",
-}: {
-  stage: number;
-  className?: string;
-}) {
-  const on = (k: number) => (stage >= k ? "" : undefined);
-  // Контур и размеры — только на замере
-  const planning = stage === 1 ? "" : undefined;
-  const testing = stage === 4;
-  // Земля — с замера и дальше; на переписке и договоре фон однотонный
-  const ground = stage === 1 || stage >= 3 ? "" : undefined;
-  const done = stage >= 5;
-
+function Phone() {
   return (
-    <div
-      aria-hidden
-      className={`relative mx-auto flex w-full max-w-[300px] gap-4 rounded-2xl border border-steel-200 bg-steel-50 p-4 ${className}`}
-    >
-      {/* Плитки этапов */}
-      <div className="flex flex-col justify-between gap-1.5">
-        {TILES.map((Icon, k) => {
-          const active = stage === k;
-          return (
-            <div
-              key={k}
-              data-on={on(k)}
-              className={`scene-tile flex h-10 w-10 items-center justify-center rounded-xl ${
-                active
-                  ? "bg-signal-500 text-steel-950"
-                  : "bg-steel-900 text-signal-400"
-              }`}
-            >
-              <Icon className={`h-5 w-5 ${active ? "scene-wiggle" : ""}`} />
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Чертёж подъёмника; переписка «Звонка» и печать гарантии — поверх него.
-          На гарантии сцена вздрагивает от удара печати (.scene-shake) */}
-      <div
-        className={`relative min-w-0 flex-1 ${testing ? "scene-shake" : ""}`}
-      >
-        <svg viewBox="0 0 200 250" className="block h-auto w-full">
-          <defs>
-            <pattern
-              id="scene-hatch"
-              width="6"
-              height="6"
-              patternUnits="userSpaceOnUse"
-              patternTransform="rotate(45)"
-            >
-              <line
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="6"
-                stroke={C.soft}
-                strokeWidth="1.2"
-              />
-            </pattern>
-            <clipPath id="scene-below-beam">
-              <rect x="0" y="34" width="200" height="216" />
-            </clipPath>
-          </defs>
-
-          {/* Земля */}
-          <g data-on={ground} className="scene-fade">
-            <rect
-              x="0"
-              y="232"
-              width="200"
-              height="12"
-              fill="url(#scene-hatch)"
-            />
-            <path d="M0 232H200" stroke={C.line} strokeWidth="1.5" />
-          </g>
-
-          {/* 01 — пунктирный контур будущего подъёмника */}
-          <rect
-            data-on={planning}
-            className="scene-fade"
-            x="40"
-            y="34"
-            width="120"
-            height="198"
-            rx="2"
-            fill="none"
-            stroke={C.soft}
-            strokeWidth="1.5"
-            strokeDasharray="5 5"
-          />
-
-          {/* 02 — размеры: высота и ширина со стрелками-засечками */}
-          <g data-on={planning} stroke={C.signal} strokeWidth="1.5" fill="none">
-            <path className="scene-draw" pathLength={1} d="M178 34V232" />
-            <path
-              className="scene-draw"
-              pathLength={1}
-              d="M172 34H184M172 232H184"
-              style={d(150)}
-            />
-            <path
-              className="scene-draw"
-              pathLength={1}
-              d="M40 20H160"
-              style={d(300)}
-            />
-            <path
-              className="scene-draw"
-              pathLength={1}
-              d="M40 14V26M160 14V26"
-              style={d(450)}
-            />
-            {/* Отметка второго этажа: перекрытие слева и пунктир внутри контура */}
-            <path
-              className="scene-draw"
-              pathLength={1}
-              d={`M2 ${FLOOR_Y}H40`}
-              style={d(700)}
-            />
-            <path
-              d={`M40 ${FLOOR_Y}H160`}
-              className="scene-fade"
-              style={d(800)}
-              strokeDasharray="3 4"
-              strokeOpacity="0.7"
-            />
-          </g>
-          {/* Цифры замера */}
-          <g data-on={planning} fill={C.signal} fontSize="10" fontWeight="700">
-            {/* Поворот — на обёртке: у .scene-fade свой CSS-transform, он затёр бы атрибут */}
-            <g transform="rotate(-90 192 133)">
-              <text
-                className="scene-fade"
-                style={d(500)}
-                x="192"
-                y="133"
-                textAnchor="middle"
-              >
-                {MEASURE.height}
-              </text>
-            </g>
-            <text
-              className="scene-fade"
-              style={d(700)}
-              x="100"
-              y="11"
-              textAnchor="middle"
-            >
-              {MEASURE.width}
-            </text>
-            <text className="scene-fade" style={d(950)} x="3" y={FLOOR_Y - 5}>
-              {MEASURE.floor}
-            </text>
-            <text
-              className="scene-fade"
-              style={d(1200)}
-              x="100"
-              y="178"
-              textAnchor="middle"
-              fontSize="13"
-              fontWeight="800"
-              fill={C.line}
-            >
-              {MEASURE.load}
-            </text>
-          </g>
-
-          {/* 03 — договор: пункты отмечаются по очереди, потом две подписи */}
-          <g data-on={stage === 2 ? "" : undefined} className="scene-pop">
-            <rect
-              x="30"
-              y="22"
-              width="140"
-              height="202"
-              rx="5"
-              fill="#fff"
-              stroke={C.line}
-              strokeWidth="1.5"
-            />
-            <text
-              x="100"
-              y="48"
-              textAnchor="middle"
-              fontSize="13"
-              fontWeight="800"
-              fill={C.frame}
-            >
-              Договор
-            </text>
-            {CONTRACT.map((item, k) => {
-              const y = 76 + k * 24;
-              return (
-                <g key={item}>
-                  <text x="44" y={y} fontSize="11" fill={C.panel}>
-                    {item}
-                  </text>
-                  <path
-                    d={`M44 ${y + 7}H156`}
-                    stroke={C.pale}
-                    strokeWidth="1"
-                  />
-                  <path
-                    className="scene-draw"
-                    pathLength={1}
-                    style={d(300 + k * 450)}
-                    d={`M143 ${y - 4}l4 4 8-9`}
-                    fill="none"
-                    stroke={C.signal}
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </g>
-              );
-            })}
-            {/* Подписи сторон */}
-            <path d="M42 196H94M106 196H158" stroke={C.soft} strokeWidth="1" />
-            <text
-              x="68"
-              y="210"
-              textAnchor="middle"
-              fontSize="8.5"
-              fill={C.soft}
-            >
-              Заказчик
-            </text>
-            <text
-              x="132"
-              y="210"
-              textAnchor="middle"
-              fontSize="8.5"
-              fill={C.soft}
-            >
-              Мастер
-            </text>
-            <path
-              className="scene-draw"
-              pathLength={1}
-              style={d(2200)}
-              d="M46 190c5-9 9-9 10-2s5 7 9-1 7-7 9 0 5 5 12-4"
-              fill="none"
-              stroke={C.frame}
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-            <path
-              className="scene-draw"
-              pathLength={1}
-              style={d(2800)}
-              d="M110 192c3-10 8-12 9-4s2 8 7 0 6-9 8-2 4 6 13-3"
-              fill="none"
-              stroke={C.signal}
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </g>
-
-          {/* 04 — сборка. Стойки растут от земли */}
-          <g data-on={on(3)}>
-            <rect
-              className="scene-grow-y"
-              x="40"
-              y="40"
-              width="7"
-              height="192"
-              fill={C.frame}
-            />
-            <rect
-              className="scene-grow-y"
-              x="153"
-              y="40"
-              width="7"
-              height="192"
-              fill={C.frame}
-            />
-            {/* Верхняя балка */}
-            <rect
-              className="scene-grow-x"
-              style={d(300)}
-              x="34"
-              y="34"
-              width="132"
-              height="8"
-              fill={C.frame}
-            />
-            {/* Раскосы, как на фото */}
-            <path
-              className="scene-draw"
-              pathLength={1}
-              style={d(500)}
-              d="M47 42L100 92L153 42M47 92L100 42L153 92"
-              fill="none"
-              stroke={C.panel}
-              strokeWidth="2"
-            />
-            {/* Направляющие */}
-            <path
-              className="scene-draw"
-              pathLength={1}
-              style={d(700)}
-              d="M60 42V232M140 42V232"
-              fill="none"
-              stroke={C.soft}
-              strokeWidth="2.5"
-            />
-            {/* Таль на балке */}
-            <g className="scene-drop" style={d(900)}>
-              <rect x="72" y="14" width="56" height="20" rx="4" fill={C.line} />
-              {[80, 88, 96, 104, 112, 120].map((x) => (
-                <path
-                  key={x}
-                  d={`M${x} 17V31`}
-                  stroke={C.pale}
-                  strokeWidth="1.5"
-                />
-              ))}
-              <rect
-                x="128"
-                y="17"
-                width="10"
-                height="14"
-                rx="2"
-                fill={C.frame}
-              />
-            </g>
-            {/* Кабина съезжает по направляющим сверху; трос уходит вверх и срезается у балки */}
-            <g clipPath="url(#scene-below-beam)">
-              <g
-                className={`scene-cabin ${testing ? "is-testing" : ""}`}
-                style={d(1150)}
-              >
-                <path d="M100 148V-120" stroke={C.line} strokeWidth="1.5" />
-                <rect
-                  x="94"
-                  y="140"
-                  width="12"
-                  height="8"
-                  rx="2"
-                  fill={C.signal}
-                />
-                <rect
-                  x="54"
-                  y="148"
-                  width="92"
-                  height="84"
-                  rx="2"
-                  fill={C.frame}
-                />
-                <rect x="60" y="154" width="39" height="72" fill={C.panel} />
-                <rect x="101" y="154" width="39" height="72" fill={C.panel} />
-                <path
-                  d="M95 184V196M105 184V196"
-                  stroke={C.pale}
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                />
-              </g>
-            </g>
-            {/* Пульт вызова на стойке: лампа горит во время пробного хода, зелёная — готово */}
-            <g className="scene-fade" style={d(1500)}>
-              <rect
-                x="163"
-                y="176"
-                width="12"
-                height="26"
-                rx="2"
-                fill="#fff"
-                stroke={C.line}
-                strokeWidth="1.2"
-              />
-              <circle
-                cx="169"
-                cy="184"
-                r="3"
-                fill={done ? C.green : testing ? C.signal : C.pale}
-                className="transition-[fill] duration-300"
-              />
-              <circle cx="169" cy="194" r="2.5" fill={C.soft} />
-            </g>
-          </g>
-        </svg>
-
-        {/* 05 — печать «Гарантия · 1 год»: падает после пробного хода кабины */}
-        <div
-          data-on={on(4)}
-          className="pointer-events-none absolute inset-0 flex items-center justify-center pt-[30%]"
-        >
-          <div
-            style={d(1900)}
-            className={`scene-stamp rounded-lg border-[3px] border-current bg-white/90 px-3 py-1.5 text-center font-extrabold uppercase ${
-              done ? "text-emerald-500" : "text-signal-600"
-            }`}
-          >
-            <span className="block text-[9px] tracking-[0.25em]">Гарантия</span>
-            <span className="block font-display text-xl leading-tight normal-case">
-              1 год
-            </span>
-          </div>
-        </div>
-
-        {/* 01 — переписка: реплики выскакивают по очереди, как в мессенджере */}
-        <div
-          data-on={stage === 0 ? "" : undefined}
-          className="absolute inset-0 flex flex-col justify-center gap-2"
-        >
-          {CHAT.map((line, k) => (
-            <p
-              key={k}
-              style={d(200 + k * 1000)}
-              className={`scene-bubble max-w-[86%] rounded-2xl px-2.5 py-1.5 text-[11px] leading-snug shadow-sm ${
-                line.master
-                  ? "origin-bottom-right self-end rounded-br-md bg-signal-500 text-steel-950"
-                  : "origin-bottom-left self-start rounded-bl-md bg-white text-steel-800 ring-1 ring-steel-200"
-              }`}
-            >
-              {line.text}
-            </p>
-          ))}
-        </div>
-      </div>
-    </div>
+    <>
+      <g transform="translate(66 15) skewY(10)">
+        <rect x="7" y="-3" width="70" height="135" rx="10" fill={panel} />
+        <path d="M75 11v100m-1-77v15m0 9v9" stroke={edge} strokeWidth="2" />
+        <rect width="70" height="135" rx="10" fill="#42627f" />
+        <rect x="4" y="4" width="62" height="127" rx="7" fill={dark} />
+        <path d="M23 4h25v3q0 5-5 5H27q-4 0-4-5Z" fill="#42627f" stroke="none"/>
+        <path d="M30 7h11m-16 118h21" strokeWidth="2"/>
+        <path d="M9 85 61 33V17L9 69Z" fill="#294863" opacity=".5" stroke="none"/>
+        <g transform="translate(35 61)">
+          <circle r="23" fill="#264560" stroke={edge} />
+          <circle r="19" fill="#1d3349" stroke="#688aa8"/>
+          <path d="M-11-11q-5 5 5 16t17 7l3-4-8-6-4 4-8-8 4-4-5-8Z"
+            stroke={gold} fill={amber} />
+          <path d="M1-9q7 1 8 8m-8-13q12 1 13 13" stroke={amber} strokeWidth="1.8"/>
+        </g>
+      </g>
+      <g className={styles.message}>
+        <path d="M127 23h50q6 0 6 6v24q0 6-6 6h-31l-12 9v-9h-7q-6 0-6-6V29q0-6 6-6Z"
+          stroke={gold} fill={copper} transform="translate(0 3)"/>
+        <path d="M127 23h50q6 0 6 6v24q0 6-6 6h-31l-12 9v-9h-7q-6 0-6-6V29q0-6 6-6Z"
+          stroke={gold} fill={amber} />
+        <path d="M132 35h39m-39 11h25" stroke="#613713" strokeWidth="3" />
+      </g>
+      <g className={styles.reply}>
+        <path d="M41 101h47q6 0 6 6v20q0 6-6 6h-5v9l-13-9H41q-6 0-6-6v-20q0-6 6-6Z"
+          fill="#466887"/>
+        {[51,64,77].map(x => <circle key={x} cx={x} cy="117" r="3" fill="#d0e6f8" stroke="none"/>)}
+      </g>
+    </>
   );
 }
+
+// Размеры относятся к примеру двухэтажного подъёмника.
+function Survey() {
+  return (
+    <>
+      <g strokeWidth="1.35">
+        <path d="M54 33 91 20l64 12v112l-37 13-64-12Z" fill="#1b344c" />
+        <path d="M54 33l64 12 37-13M118 45v112M54 145l37-13 64 12M91 20v112" />
+        <path d="M59 38v105m54-94v105m9-106v104m28-115v103M54 41l64 12 37-13"/>
+        <path d="M59 42l54 65-54 35m54-89L59 97l54 56m9-104 28 33-28 34 28 25m0-102-28 53 28 9"
+          stroke={edge} strokeDasharray="4 3" />
+        <path d="M54 86l64 12 37-13M54 90l64 12 37-13"/>
+      </g>
+      <g stroke={amber} strokeWidth="1.25" className={styles.dimensions}>
+        <path d="M45 32H27m18 113H27M33 32v113m-4-109 8-8m-8 121 8-8"/>
+        <path d="M58 25V9m60 27V20M53 13l72 13M54 16l8-6m52 18 8-6"/>
+        <path d="M156 85h38m-32-5 8 10M166 85v19" />
+      </g>
+      <g fill="#ffc34c" stroke="none" textAnchor="middle" fontSize="12" fontWeight="600" className={styles.sizes}>
+        <text transform="translate(24 88) rotate(-90)">5,8 м</text>
+        <text transform="translate(90 14) rotate(10)">2,2 м</text>
+        <text x="179" y="77">3,6 м</text>
+        <text x="85" y="71" transform="rotate(10 85 71)" stroke="#1b344c" strokeWidth="4" paintOrder="stroke">до 2 т</text>
+      </g>
+      {/* Рулетка и выдвинутая стальная лента */}
+      <g stroke={gold}>
+        <path d="M78 151l52-14 16 7-54 15Z" fill={amber} />
+        <path d="M78 151v8l14 5v-6Z" fill={panel} stroke={edge}/>
+        <path d="M89 149l7 3m0-5 4 2m3-4 4 2m3-4 7 3m0-5 4 2" stroke="#744210"/>
+        <path d="M121 133q1-19 18-24l20-5q25-2 26 21v19l-15 6-5 7-43-9Z" fill={copper}/>
+        <path d="M121 133q1-22 22-21 25 1 26 25v15l-5 6-43-9Z" fill={amber}/>
+        <path d="M121 142l48 9 15-6m-15 6v-16l16-6M143 112l16-8"/>
+        <ellipse cx="145" cy="134" rx="15" ry="16" stroke={dark} fill={panel}/>
+        <circle cx="145" cy="134" r="9" stroke={edge} fill={dark}/>
+        <path d="M140 107l16-4 8 2-17 5Z" fill={panel} stroke={edge} />
+      </g>
+    </>
+  );
+}
+
+function Contract() {
+  return (
+    <g transform="rotate(-8 106 88)">
+      <rect x="52" y="21" width="110" height="140" rx="5" fill="#20354b" stroke={edge} />
+      <rect x="48" y="17" width="110" height="140" rx="5" fill={panel} />
+      <path d="M56 24h94v125H56z" fill="#1c3249" />
+      <path d="M61 30h84v114H61z" stroke="#587891" strokeWidth=".8" />
+      <path d="M82 26V15h13a8 8 0 0 1 16 0h13v11Z" fill="#6383a1"/>
+      <circle cx="103" cy="15" r="3" fill={dark} />
+      <text x="103" y="46" fontSize="13" fill="#e1effb" stroke="none" fontWeight="700" textAnchor="middle">Договор</text>
+      {["Работы", "Сроки", "Стоимость", "Оплата"].map((item, i) => (
+        <g key={item} transform={`translate(69 ${62 + i * 15})`}>
+          <path d="M0 4h68" stroke="#526f8a" strokeWidth="1"/>
+          <text fontSize="10" fill="#cfe2f3" stroke="none">{item}</text>
+          <path className={styles.ink} pathLength="1" style={{ animationDelay: 200 + i * 370 + "ms" }}
+            d="M58-4l3 3 6-7" stroke={amber} strokeWidth="2.6"/>
+        </g>
+      ))}
+      <path d="M69 132h30m8 0h30" stroke={edge}/>
+      <path className={styles.ink} pathLength="1" style={{ animationDelay: "1.9s" }}
+        d="M69 129q10-20 8-6t8-2q0 9 11 2" />
+      <path className={styles.ink} pathLength="1" style={{ animationDelay: "2.5s" }}
+        d="M108 126q8-16 7-4t8 0q1 7 12 1" stroke={amber}/>
+      <g transform="translate(141 134) rotate(29)" stroke={gold}>
+        <path d="M0 0l-6-16v-78a6 6 0 1 1 12 0v78Z" fill={copper}/>
+        <path d="M0 0l-5-16h10Z" fill="#f3d9a8"/>
+        <path d="M-5-18v-75h6v75Z" fill={amber}/>
+        <path d="M-6-81H6m-12 5H6M-6-27H6M0 0v-5" strokeWidth="2"/>
+        <path d="M6-94h4v29" stroke={edge} strokeWidth="2.5"/>
+      </g>
+    </g>
+  );
+}
+
+function Rig() {
+  const stripe = useId();
+  return (
+    <>
+      <defs>
+        <pattern id={stripe} width="12" height="9" patternUnits="userSpaceOnUse">
+          <rect width="12" height="9" stroke="none" fill={dark}/>
+          <path d="M-6 9 0 0H6L0 9ZM6 9 12 0H18L12 9Z" stroke="none" fill={amber} />
+        </pattern>
+      </defs>
+      <Box x={31} y={147} w={101} h={6} depth={48} />
+      <g className={styles.frame}>
+        <path d="M40 139V32l40-14 84 15v107l-40 14Z" fill="#16293e" />
+        <path d="M80 18v107l84 15M40 139l40-14m2-101 76 109M158 38 82 122m-2-45 82 15" stroke="#6889a8"/>
+        <path d="M124 154V47l40-14-40 66 40 41V33m-40 14 40 42-40 65" stroke={edge} strokeWidth="2"/>
+        <path d="M48 37v100m66-88v99" strokeWidth="2.6"/>
+        <Box x={39} y={141} w={5} h={111} depth={4} />
+        <Box x={159} y={140} w={5} h={108} depth={4} />
+        <Box x={38} y={36} w={85} h={7} depth={42} />
+      </g>
+      <g className={styles.motor}>
+        <Box x={64} y={25} w={44} h={16} depth={15}>
+          <path d="M5 3v10M10 3v10M15 3v10M20 3v10"/>
+          <circle cx="34" cy="8" r="7" fill={dark}/>
+          <circle cx="34" cy="8" r="3" fill={amber} stroke="none"/>
+        </Box>
+      </g>
+      <g className={styles.cage}>
+        <path d="M83 43v49m6-48v49" className={styles.rope}/>
+        <g className={styles.trial}>
+          <Box x={50} y={136} w={62} h={8} depth={31} face={`url(#${stripe})`}/>
+          <Box x={63} y={129} w={35} h={4} depth={19} />
+          <g stroke={gold}><Crate x={65} y={125} w={30} h={23} depth={18} /></g>
+          <path d="M51 128V90l60 11v38m0-38 29-11v38" strokeWidth="2"/>
+          <Box x={50} y={90} w={62} h={4} depth={28} />
+        </g>
+      </g>
+      <g className={styles.pillar}>
+        <Box x={118} y={155} w={6} h={111} depth={5} />
+        <Box x={124} y={87} w={13} h={22} depth={6}>
+          <path d="M7 4 3 12h4l-2 7 6-10H7Z" stroke="none" fill={amber} />
+        </Box>
+      </g>
+      <g className={styles.wrench} stroke={gold}>
+        <path d="M176 94a15 15 0 0 0-19 18l-37 34a8 8 0 1 0 11 11l36-36a15 15 0 0 0 19-17l-10 9-9-3-2-8Z"
+          fill={copper} strokeWidth="2"/>
+        <path d="M132 147l30-30" stroke={amber} strokeWidth="5"/>
+        <circle cx="126" cy="151" r="3" fill={dark}/>
+      </g>
+    </>
+  );
+}
+
+function Warranty() {
+  return (
+    <>
+      <g transform="rotate(8 128 91)">
+        <path d="M74 26h76l18 17v106H74Z" fill={dark}/>
+        <path d="M68 20h78l17 17v106H68Z" fill={panel}/>
+        <path d="M75 26h65l16 16v95H75Z" fill="#203a53" stroke={edge} />
+        <path d="M145 20v18h18Z" fill="#789cbd"/>
+        <path d="M89 44h48m-48 7h39M88 64h57M88 73h57M88 83h57M88 93h57M88 103h57M88 113h41M88 123h35" stroke={edge}/>
+      </g>
+      <g className={styles.shield}>
+        <path d="M39 54q27-2 48-18l9 1q17 13 44 17v37q0 40-45 61h-9q-47-21-47-62Z" fill={dark}/>
+        <path d="M39 54q29-4 48-18 17 14 47 18v36q0 39-48 62-47-21-47-62Z" fill={amber} stroke={gold} strokeWidth="2"/>
+        <path d="M47 61q22-4 40-16 17 12 39 16v29q0 33-40 53-39-19-39-53Z" fill="#294965" stroke={dark} />
+        <path d="M87 46q18 12 38 16v28q0 31-39 52Z" fill="#172f47" stroke="none"/>
+        <path d="M52 65q21-4 35-14 16 11 34 14v25q0 29-35 47-34-18-34-47Z" stroke={edge}/>
+        <path className={styles.tick} pathLength="1" d="M66 90l14 14 30-32" stroke={amber} strokeWidth="9" />
+      </g>
+      <g className={styles.stamp}>
+        <g transform="translate(145 126) rotate(-12)">
+          <path d="M-32 19l-9 24 15-6 9 9 9-19M10 26l12 20 7-11 13 4-13-24" stroke={gold} fill={copper} />
+          <rect x="-43" y="-23" width="86" height="46" rx="6" fill={dark} stroke={gold} strokeWidth="2"/>
+          <rect x="-39" y="-19" width="78" height="38" rx="3" fill="#362c22" stroke={amber}/>
+          <text y="6" textAnchor="middle" fill="#ffc346" fontSize="18" fontFamily="var(--font-display)"
+            fontWeight="800" stroke="none">1 год</text>
+        </g>
+      </g>
+    </>
+  );
+}
+
+const scenes = [Phone, Survey, Contract, Rig, Warranty];
+
+export const AssemblyScene = memo(function AssemblyScene({ stage }: { stage: number }) {
+  const Drawing = scenes[stage];
+  if (!Drawing) return null;
+  return (
+    <>
+      <svg viewBox="0 0 220 180" className={styles.sketch} fill="none" stroke="#b3cee5"
+        strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
+        <g stroke="#6484a1" opacity=".8" strokeWidth=".85">
+          <path d="M12 38H207M15 137H205M40 9v157M174 11v157M106 4v172" strokeDasharray="4 6"/>
+          <path d="M22 30v16m-7-8h14M199 129v16m-7-8h14M11 132l183 35m-166-3 171-51M38 169h50m19 0h62"/>
+        </g>
+        <path d="M21 146 99 126 197 144 116 166Z" fill="#0b1c2d" opacity=".84" stroke="none"/>
+        <Drawing />
+      </svg>
+      {stage === 0 && <div className={styles.chat}>
+        {chat.map((text, i) => <span key={i} style={{animationDelay: i * 620 + "ms"}}>{text}</span>)}
+      </div>}
+    </>
+  );
+});
