@@ -6,74 +6,103 @@ import type { Partner } from "@/content/site";
 import styles from "./CompanyConveyor.module.css";
 
 type Direction = -1 | 1;
-type Mode = "auto" | "paused" | "manual";
+const slotTime = 4500;
 
 export function CompanyConveyor({ partners }: { partners: Partner[] }) {
   const section = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const wheels = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const [first, setFirst] = useState(0);
-  // Скорость текущего хода не меняется при переключении режима в пути.
-  const [travel, setTravel] = useState<Direction | "auto" | 0>(0);
-  const move = travel === "auto" ? 1 : travel;
-  const [mode, setMode] = useState<Mode>("auto");
-  const [pending, setPending] = useState(0);
-  const [visible, setVisible] = useState(false);
-  const [hover, setHover] = useState(false);
-  const [reduced, setReduced] = useState(false);
+  const controls = useRef<{ step: (by: Direction) => void; toggle: () => void } | null>(null);
+  const [auto, setAuto] = useState(true);
   const count = partners.length;
-  const auto = mode === "auto" && !reduced && count > 1;
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => {
-      setReduced(media.matches);
-      if (media.matches) {
-        setPending(0);
-        setTravel(0);
+    if (count < 2) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const timing = { duration: slotTime * count, iterations: Infinity, easing: "linear" };
+    // Полный оборот ленты без перестановки узлов и пауз между ящиками.
+    const belt = track.current!.animate([
+      { transform: "translateX(0)" },
+      { transform: `translateX(calc(var(--slot) * ${-count}))` },
+    ], timing);
+    const rollers = Array.from(wheels.current!.querySelectorAll("span"), wheel =>
+      wheel.animate([{ transform: "rotate(0turn)" }, { transform: `rotate(${-3 * count}turn)` }], timing)
+    );
+    const motions = [belt, ...rollers];
+    let running = true;
+    let visible = false;
+    let frame = 0;
+    let position = 0;
+    let destination: number | null = null;
+
+    function sync() {
+      const play = running && visible && !document.hidden && !reduced.matches && destination === null;
+      for (const motion of motions) {
+        if (play) motion.play();
+        else motion.pause();
       }
+    }
+
+    function seek(next: number) {
+      // Сохраняем полную координату для повторных нажатий на стыке ленты.
+      position = next;
+      const time = ((position % count + count) % count) * slotTime;
+      for (const motion of motions) motion.currentTime = time;
+    }
+
+    function step(by: Direction) {
+      cancelAnimationFrame(frame);
+      const start = destination === null ? Number(belt.currentTime) / slotTime : position;
+      const end = (destination ?? Math.round(start)) + by;
+      destination = end;
+      sync();
+      const since = performance.now();
+
+      function slide(now: number) {
+        const t = reduced.matches ? 1 : Math.min(1, Math.max(0, (now - since) / 530));
+        seek(start + (end - start) * (1 - Math.cos(Math.PI * t)) / 2);
+        if (t < 1) frame = requestAnimationFrame(slide);
+        else {
+          destination = null;
+          sync();
+        }
+      }
+      frame = requestAnimationFrame(slide);
+    }
+
+    controls.current = {
+      step,
+      toggle() {
+        cancelAnimationFrame(frame);
+        destination = null;
+        running = !running;
+        setAuto(running);
+        sync();
+      },
     };
-    sync();
-    media.addEventListener("change", sync);
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
     observer.observe(section.current!);
+    document.addEventListener("visibilitychange", sync);
+    reduced.addEventListener("change", sync);
+    sync();
     return () => {
+      controls.current = null;
+      cancelAnimationFrame(frame);
       observer.disconnect();
-      media.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+      reduced.removeEventListener("change", sync);
+      motions.forEach(motion => motion.cancel());
     };
-  }, []);
+  }, [count]);
 
-  useEffect(() => {
-    if (move || !visible) return;
-    // Быстрые нажатия обрабатываем по порядку, без рывков посреди хода.
-    if (pending) {
-      const frame = requestAnimationFrame(() => {
-        const direction = pending > 0 ? 1 : -1;
-        setTravel(direction);
-        setPending(n => n - direction);
-      });
-      return () => cancelAnimationFrame(frame);
-    }
-    if (!auto || hover) return;
-    const timer = window.setTimeout(() => setTravel("auto"), 3900);
-    return () => window.clearTimeout(timer);
-  }, [auto, move, visible, hover, pending]);
-
-  function step(direction: Direction) {
-    setMode("manual");
-    if (reduced) {
-      setFirst(i => (i + direction + count) % count);
-    } else if (move) {
-      if (mode === "manual" || direction !== move) setPending(n => (n + direction) % count);
-    } else {
-      setTravel(direction);
-    }
-  }
-
-  // По одному запасному грузу с каждой стороны. После сдвига возвращаем
-  // ленту в исходное положение, меняя порядок грузов в том же кадре.
-  const loads = Array.from({ length: count + 2 }, (_, i) =>
-    partners[(first + i - 1 + count) % count]
-  );
+  // На стыке видны не более четырёх ящиков, на телефоне — двух.
+  const loads = count > 1
+    ? [...partners, ...Array.from({ length: 4 }, (_, i) => partners[i % count])]
+    : partners;
 
   return (
     <section ref={section} aria-labelledby="companies" className={styles.section}>
@@ -83,27 +112,20 @@ export function CompanyConveyor({ partners }: { partners: Partner[] }) {
         <p className="sr-only">{partners.map(p => p.name).join(", ")} и многие другие.</p>
         <span className={styles.more} aria-hidden>и многие другие</span>
         {count > 1 && <div role="group" aria-label="Управление лентой компаний" className={styles.buttons}>
-          <button type="button" onClick={() => step(-1)} aria-label="Предыдущая компания">
+          <button type="button" onClick={() => controls.current?.step(-1)} aria-label="Предыдущая компания">
             <ChevronLeft size={18} aria-hidden />
           </button>
           <button type="button" className={styles.play}
             aria-label={auto ? "Приостановить ленту компаний" : "Запустить ленту компаний"}
-            onClick={() => {
-              setPending(0);
-              setMode(auto ? "paused" : "auto");
-              if (!auto && !move) setTravel("auto");
-            }}>
+            onClick={() => controls.current?.toggle()}>
             {auto ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />}
           </button>
-          <button type="button" onClick={() => step(1)} aria-label="Следующая компания">
+          <button type="button" onClick={() => controls.current?.step(1)} aria-label="Следующая компания">
             <ChevronRight size={18} aria-hidden />
           </button>
         </div>}
-        <div className={styles.scene} aria-hidden data-move={move}
-          data-manual={travel !== "auto"} data-hold={mode === "paused" || !visible}>
+        <div className={styles.scene} aria-hidden>
           <div className={styles.belt}
-            onPointerEnter={e => setHover(e.pointerType === "mouse")}
-            onPointerLeave={() => setHover(false)}
             onTouchStart={e => {
               const point = e.touches[0];
               touch.current = e.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
@@ -114,15 +136,10 @@ export function CompanyConveyor({ partners }: { partners: Partner[] }) {
               if (!origin || count < 2) return;
               const dx = e.changedTouches[0].clientX - origin.x;
               const dy = e.changedTouches[0].clientY - origin.y;
-              if (Math.abs(dx) > Math.max(32, Math.abs(dy) * 1.4)) step(dx < 0 ? 1 : -1);
+              if (Math.abs(dx) > Math.max(32, Math.abs(dy) * 1.4)) controls.current?.step(dx < 0 ? 1 : -1);
             }}>
-            <div className={styles.track}
-              onAnimationEnd={e => {
-                if (e.target !== e.currentTarget) return;
-                setFirst(i => (i + move + count) % count);
-                setTravel(0);
-              }}>
-              {loads.map((partner, i) => <div key={i} className={styles.slot}>
+            <div className={styles.track} ref={track}>
+              {loads.map((partner, i) => <div key={i} className={styles.slot} data-copy={i >= count || undefined}>
                 <div className={styles.crate}>
                   <span className={styles.label} data-dark={partner.logoOnDark || !partner.logo}>
                     {partner.logo ?
@@ -134,7 +151,7 @@ export function CompanyConveyor({ partners }: { partners: Partner[] }) {
                 </div>
               </div>)}
             </div>
-            <div className={styles.frame}>
+            <div className={styles.frame} ref={wheels}>
               <div className={styles.rollers} />
               <span /><span />
             </div>

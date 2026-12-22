@@ -11,7 +11,7 @@ export function EquipmentSection() {
         <h2 className={styles.title} id="equipment-title">
           <span>Узнайте свой подъёмник</span>
         </h2>
-        <p className={styles.lead}>Поднимите груз и сравните, как работают три механизма.</p>
+        <p className={styles.lead}>Сравните, как поднимают груз три разных механизма.</p>
         <EquipmentExplorer items={site.equipment} />
       </div>
     </section>

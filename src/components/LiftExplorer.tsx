@@ -10,7 +10,6 @@ import styles from "./LiftExplorer.module.css";
 type Part = {
   id: LiftPart;
   title: string;
-  text: string;
   href: string;
   link: string;
 };
@@ -23,21 +22,13 @@ export function LiftExplorer({ parts, initial }: { parts: Part[]; initial?: Lift
 
   return (
     <div className={styles.explorer} data-moving={moving || undefined}>
-      <div className={styles.tools}>
-        <span>Выберите узел или этаж</span>
-        <button type="button" onClick={() => control.current?.toggle()}
-          aria-label={auto ? "Приостановить движение платформы" : "Продолжить движение платформы"}>
-          {auto ? <Pause aria-hidden size={14} /> : <Play aria-hidden size={14} />}
-          {auto ? "Пауза" : "Авто"}
-        </button>
-      </div>
       <div className={styles.drawing} role="group" aria-label="Узлы шахтного подъёмника">
         <LiftIllustration active={active} onSelect={select} cabin={cabin} drum={drum} />
         {parts.map(({ id: key, title }) => {
           const {x,y} = pins[key];
           return (
             <button key={key} type="button" aria-pressed={key === active}
-              aria-controls={id + "-info"} onClick={() => select(key)}
+              aria-controls={id} onClick={() => select(key)}
               style={{ left: (100*x/560)+"%", top: (100*y/480)+"%" }}
               className={`lift-pin ${styles.pin}`}
             >
@@ -55,20 +46,17 @@ export function LiftExplorer({ parts, initial }: { parts: Part[]; initial?: Lift
           ))}
         </div>
       </div>
-      <div id={id + "-info"} aria-live="polite" aria-atomic="true" className={styles.info}>
-        <div className={styles.rule} aria-hidden>
-          <span style={{transform: `translateX(${parts.indexOf(part)*100}%)`, width: 100/parts.length+"%"}} />
+      <div className={styles.actions}>
+        <div id={id} aria-live="polite">
+          <a className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-signal-400 hover:underline" href={part.href}>
+            {part.link} <ArrowRight size={16} aria-hidden />
+          </a>
         </div>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-sm font-extrabold text-white sm:text-base">{part.title}</h2>
-          <span className="text-xs text-steel-300 tabular-nums" aria-hidden>
-            {parts.indexOf(part) + 1} / {parts.length}
-          </span>
-        </div>
-        <p>{part.text}</p>
-        <a className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-signal-400 hover:underline" href={part.href}>
-          {part.link} <ArrowRight size={16} aria-hidden />
-        </a>
+        <button type="button" onClick={() => control.current?.toggle()}
+          aria-label={auto ? "Приостановить движение платформы" : "Продолжить движение платформы"}>
+          {auto ? <Pause aria-hidden size={14} /> : <Play aria-hidden size={14} />}
+          {auto ? "Пауза" : "Авто"}
+        </button>
       </div>
     </div>
   );

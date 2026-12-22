@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useContext, useState } from "react";
+import { type CSSProperties, useContext } from "react";
 import { Building2, ClipboardList, HardHat, MessagesSquare, Wrench, ListChecks } from "lucide-react";
 import { ActiveSection } from "./ActiveSection";
 import { MobileMenu } from "./MobileMenu";
@@ -31,9 +31,7 @@ export type NavLink = {
 
 export function HeaderNav({ links }: { links: NavLink[] }) {
   const active = useContext(ActiveSection);
-  const [hovered, setHovered] = useState<number | null>(null);
   const current = links.findIndex(({ href }) => href === "#" + active);
-  const position = hovered ?? current;
   const items = links.map((link, i) => {
     const Icon = icons[link.icon];
     return { ...link, symbol: <Icon aria-hidden strokeWidth={1.7} size={20} />, active: i === current };
@@ -45,25 +43,20 @@ export function HeaderNav({ links }: { links: NavLink[] }) {
       <nav
         aria-label="Основная навигация"
         className={styles.nav}
-        style={{ "--columns": links.length, "--position": Math.max(position, 0) } as CSSProperties}
-        onPointerLeave={() => setHovered(null)}
+        style={{ "--columns": links.length, "--position": Math.max(current, 0) } as CSSProperties}
       >
         <div className={styles.track}>
-          {items.map(({ href, label, symbol, active }, i) => (
+          {items.map(({ href, label, symbol, active }) => (
             <a
               key={href}
               href={href}
               aria-current={active ? "location" : undefined}
-              onPointerEnter={(event) => {
-                if (event.pointerType === "mouse") setHovered(i);
-              }}
-              onClick={() => setHovered(null)}
             >
               {symbol}
               {label}
             </a>
           ))}
-          <span className={styles.marker} data-visible={position >= 0} aria-hidden />
+          <span className={styles.marker} data-visible={current >= 0} aria-hidden />
         </div>
       </nav>
     </>

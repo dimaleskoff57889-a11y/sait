@@ -9,9 +9,9 @@ import {
   type PointerEvent,
   type Ref,
 } from "react";
-import { ArrowLeft, ArrowRight, Camera, Maximize2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera } from "lucide-react";
 import { DeckArt, type DeckArtKind } from "./DeckArt";
-import { DeckPreviews, DeckViewer } from "./DeckPreviews";
+import { DeckPreviews } from "./DeckPreviews";
 import styles from "./About.module.css";
 
 /**
@@ -95,8 +95,6 @@ export function PhotoDeck({
   initialIndex?: number;
 }) {
   const [order, setOrder] = useState(() => items.map((_, i) => (initialIndex + i) % items.length));
-  const [expanded, setExpanded] = useState(false);
-  const expandButton = useRef<HTMLButtonElement>(null);
   const [drag, setDrag] = useState<{ dx: number; dy: number } | null>(null);
   const [leaving, setLeaving] = useState<({ id: number } & Direction) | null>(
     null,
@@ -306,15 +304,6 @@ export function PhotoDeck({
               {captions && (
                 <div className={styles.caption}>
                   <span>{item.caption}</span>
-                  {previews && (
-                    <button ref={isTop ? expandButton : undefined} type="button"
-                      aria-label={`Увеличить — ${item.caption ?? item.alt ?? "Фотография"}`}
-                      aria-haspopup="dialog" disabled={!isTop}
-                      onPointerDown={event => event.stopPropagation()}
-                      onClick={() => setExpanded(true)}>
-                      <Maximize2 size={17} aria-hidden />
-                    </button>
-                  )}
                 </div>
               )}
             </div>
@@ -358,10 +347,6 @@ export function PhotoDeck({
           </button>
         </div>
       ) : null}
-      {expanded && <DeckViewer items={items} selected={shown} show={show} dismiss={() => {
-        setExpanded(false);
-        expandButton.current?.focus({ preventScroll: true });
-      }} />}
     </div>
   );
 }

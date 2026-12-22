@@ -614,6 +614,6 @@ body {
   }
 }
 
-html:has(.portfolio-dialog[open], #equipment dialog[open], #about dialog[open]) {
+html:has(.portfolio-dialog[open], #equipment dialog[open]) {
   overflow: hidden;
 }
