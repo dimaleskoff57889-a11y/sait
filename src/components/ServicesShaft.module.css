@@ -1,0 +1,365 @@
+.section {
+  position: relative;
+  scroll-margin-top: 4rem;
+  color: #eef5fd;
+  background:
+    radial-gradient(ellipse at 16% 50%, #203a52, transparent 53%),
+    linear-gradient(110deg, #121e2c 4%, #182a3d 80%, #162536);
+  border-top: 1px solid #405b74;
+}
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(#91b9e110 1px, transparent 1px),
+    linear-gradient(90deg, #91b9e110 1px, transparent 1px),
+    linear-gradient(#91b9e107 1px, transparent 1px),
+    linear-gradient(90deg,#91b9e107 1px, transparent 1px);
+  background-size: 88px 88px, 88px 88px, 22px 22px, 22px 22px;
+  mask-image: linear-gradient(90deg, black, #0002 45%, black 96%);
+  pointer-events: none;
+}
+.layout {
+  position: relative;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: clamp(18px, 2.4vw, 36px) 24px clamp(24px, 3vw, 40px);
+}
+.building {
+  --shaft: clamp(105px, 16vw, 180px);
+  --head: max(82px, calc(var(--shaft) * .52));
+  --pit: calc(var(--shaft) * .225);
+  --deck: 10px;
+  --gutter: clamp(16px, 2.6vw, 35px);
+  position: relative;
+  padding-left: var(--shaft);
+  padding-bottom: var(--pit);
+}
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--head);
+  gap: clamp(16px, 2.6vw, 32px);
+  margin-left: var(--gutter);
+  font: 800 clamp(24px, 3vw, 34px)/1.2 var(--font-display);
+  letter-spacing: -.03em;
+}
+.title::before, .title::after {
+  content: "";
+  flex: 1;
+  height: 7px;
+  background:
+    repeating-linear-gradient(-55deg,#ffb31c 0 3px,transparent 3px 6px) right/24px 7px no-repeat,
+    linear-gradient(90deg,transparent,#567692) left/calc(100% - 34px) 1px no-repeat;
+}
+.title::after { transform: scaleX(-1); }
+
+/* Общая шахта. Высота кабины не участвует в расчёте её остановок. */
+.lift {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--shaft);
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.machine {
+  flex: none;
+  width: 100%;
+  height: var(--head);
+}
+.runway {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.mesh {
+  position: absolute;
+  inset: 0 2% 3px;
+  background: #102135 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='16'%3E%3Cpath d='M0 8L6 0L12 8L6 16Z' fill='none' stroke='%237698b5' stroke-opacity='.39' stroke-width='1'/%3E%3C/svg%3E") center/12px 16px;
+  box-shadow: inset 0 0 22px #091a2b;
+}
+.guides {
+  position: absolute;
+  inset: 0 1.5% 0;
+  border-inline: max(3px, 3.4cqw) solid #334f68;
+  outline: 1px solid #7998b4;
+  box-shadow: inset 1px 0 #81a1bc, inset -1px 0 #81a1bc;
+}
+.guides::before, .guides::after {
+  content: "";
+  position: absolute;
+  inset: 0 4.5%;
+  border-inline: max(2px, 1.9cqw) solid #6c8aa4;
+}
+.guides::after {
+  inset: 0 -3%;
+  border-width: max(1px, 1.5cqw);
+  border-image: repeating-linear-gradient(#a1b9cc 0 3px,transparent 3px 39px) 1;
+}
+.buffers {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+}
+.cabin, .drum {
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(.58,.04,.32,1);
+}
+.drum { transform-origin: 100px 57px; }
+.light { opacity: .4; }
+.lift[data-running=true] .light {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px #ffae11);
+}
+.cabin {
+  position: absolute;
+  inset: 0 6% auto;
+  will-change: transform;
+}
+.cabin::before {
+  content: "";
+  position: absolute;
+  bottom: 99%;
+  left: 50%;
+  translate: -50% 0;
+  height: 2000px;
+  width: max(4px, 5cqw);
+  border-inline: max(1px, 1cqw) solid #9bb9d2;
+}
+.car { width: 100%; }
+.display {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 16% 12% auto auto;
+  width: 21%;
+  aspect-ratio: 1.25;
+  color: #ffbf30;
+  background: #0c1928;
+  border: 1px solid #587790;
+  border-radius: 3px;
+  font: 800 max(8px, 8cqw)/1 var(--font-display);
+}
+.display svg { width: 75%; height: auto; }
+
+/* Этажи соединены со стойкой шахты общими перекрытиями. */
+.floors {
+  border-top: 1px solid #465f78;
+}
+.floor {
+  --button: clamp(48px, 5.3vw, 64px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: max(140px, calc(var(--shaft) * .88));
+  padding: 0 0 var(--deck) var(--gutter);
+  gap: var(--gutter);
+  isolation: isolate;
+}
+.floor::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 var(--deck);
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at 8% 52%, #ffb31c13, transparent 37%),
+    linear-gradient(90deg, #36577582, #284b6c66 75%, transparent);
+  transition: opacity .32s;
+}
+.floor[data-current]::before { opacity: 1; }
+.floor .slab {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--deck);
+  border: none;
+  background:
+    linear-gradient(#7291ac,#7291ac) top/100% 1px no-repeat,
+    linear-gradient(#36516b,#36516b) bottom/100% 1px no-repeat,
+    repeating-linear-gradient(45deg, #405c75 0 1px, transparent 1px 8px);
+}
+.slab::before, .slab::after {
+  content: "";
+  position: absolute;
+  top: 0;
+}
+.slab::before {
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, #ffb31c, #ffb31c60 68%, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .42s;
+}
+.slab::after {
+  left: var(--gutter);
+  width: var(--button);
+  height: 5px;
+  top: -2px;
+  background: #718ba3;
+}
+.floor[data-current] .slab::before { transform: scaleX(1); }
+.floor[data-current] .slab::after {
+  background: #ffb31c;
+  box-shadow: 0 0 12px #f59e0b80;
+}
+.call {
+  position: relative;
+  width: var(--button);
+  height: var(--button);
+  flex: none;
+  cursor: pointer;
+  border: 1px solid #7894af;
+  border-radius: 50%;
+  background: #192c40;
+  box-shadow: inset 0 0 0 4px #122234, inset 0 0 0 5px #47627b;
+  transition: border-color .2s, box-shadow .25s, background-color .25s;
+}
+.call:disabled { cursor: default; }
+.call .number {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font: 800 calc(var(--button) * .42)/1 var(--font-display);
+  -webkit-text-stroke: 0;
+  color: #d3e2ef;
+  transition: color .25s;
+}
+.call::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: var(--gutter);
+  height: 1px;
+  background: #59728c;
+}
+.call[aria-pressed=true] {
+  border-color: #ffbc32;
+  box-shadow: inset 0 0 0 4px #18283a, inset 0 0 0 5px #ffb31c, 0 0 22px #ffae144a;
+}
+.call[aria-pressed=true]::before { background: #ffb31c; }
+.call[aria-pressed=true] .number { color: #ffb31c; }
+.floor[data-arrived] .call {
+  background: #ffb31c;
+}
+.floor[data-arrived] .number { color: #152537; }
+.call:focus-visible, .details:focus-visible {
+  outline: 2px solid #ffbc32;
+  outline-offset: 3px;
+}
+.details {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) clamp(124px, 18vw, 208px) clamp(36px, 3.4vw, 42px);
+  gap: clamp(12px, 1.8vw, 24px);
+  border-radius: 5px;
+  scroll-margin-top: 6rem;
+}
+.copy { padding-block: 22px; }
+.copy h3 {
+  font: 800 clamp(17px, 1.9vw, 23px)/1.34 var(--font-display);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.copy p {
+  margin-top: 9px;
+  color: #c1d1e0;
+  font-size: clamp(14px, 1.36vw, 16px);
+  line-height: 1.5;
+}
+.art {
+  width: 100%;
+  color: #b7cde0;
+  transition: transform .35s;
+}
+.arrow {
+  width: 100%;
+  height: auto;
+  padding: 18%;
+  border-radius: 50%;
+  color: #ffbd38;
+  border: 1px solid #917342;
+  transition: background-color .2s, color .2s, transform .2s;
+}
+.floor[data-current] .arrow {
+  background: #ffb31c;
+  color: #152537;
+  border-color: #ffb31c;
+}
+@media (hover: hover) {
+  .call:hover { border-color: #ffcd64; }
+  .details:hover .arrow { transform: translate(2px,-2px); }
+  .details:hover h3 { color: #ffbf42; }
+  .details:hover .art { transform: translateY(-2px); }
+}
+
+@keyframes ring {
+  50% { box-shadow: inset 0 0 0 4px #18283a, inset 0 0 0 5px #ffb31c, 0 0 0 6px #ffae1433; }
+}
+@keyframes check {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .floor[data-current]:not([data-arrived]) .call { animation: ring .65s infinite; }
+  .sling, .cables, .spanner { transition: transform .65s cubic-bezier(.35,.03,.24,1); }
+  .cables { transform-origin: 110px 50px; }
+  .floor[data-current] .cables { transform: scaleY(.25); }
+  .spanner { transform-origin: 119px 117px; }
+  .floor[data-current] .sling { transform: translateY(-9px); }
+  .floor[data-current] .spanner { transform: rotate(-12deg); }
+  .led { opacity: .6; transition: opacity .3s; }
+  .floor[data-current] .led { opacity: 1; filter: drop-shadow(0 0 3px #ffb31c); }
+  .floor[data-current] .check { stroke-dasharray: 1; animation: check .52s both; }
+  .floor[data-current] g:nth-of-type(2) .check { animation-delay: .14s; }
+  .floor[data-current] g:nth-of-type(3) .check { animation-delay: .28s; }
+}
+@media (width < 45rem) {
+  .layout { padding: 18px 16px 27px; max-width: 540px; }
+  .building {
+    --shaft: clamp(54px, 17.5vw, 86px);
+    --head: 68px;
+    --gutter: clamp(12px, 4vw, 20px);
+    --deck: 8px;
+  }
+  .title { font-size: clamp(19px, 5.5vw, 24px); gap: 12px; }
+  .title::before, .title::after { background-size: 16px 6px, calc(100% - 20px) 1px; }
+  .floor { display: block; --button: 46px; }
+  .call {
+    position: absolute;
+    top: 16px;
+    z-index: 1;
+  }
+  .details {
+    grid-template-columns: var(--button) minmax(0,1fr) 36px;
+    gap: 0 8px;
+    padding: 6px 0 20px;
+  }
+  .art {
+    grid-area: 1 / 2;
+    width: min(100%,129px);
+    height: 78px;
+    justify-self: center;
+  }
+  .arrow { grid-area: 1 / 3; }
+  .copy {
+    grid-area: 2 / 1 / auto / -1;
+    padding: 4px 0 0;
+  }
+  .copy h3 { font-size: clamp(16px,4.55vw,20px); }
+  .copy p { margin-top: 7px; font-size: clamp(14px,3.8vw,16px); }
+  .mesh { background-size: 8px 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section *, .section *::after, .section *::before { transition: none !important; }
+  .details:hover .art, .details:hover .arrow { transform: none; }
+}

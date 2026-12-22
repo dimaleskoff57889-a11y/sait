@@ -606,18 +606,7 @@ body {
   }
 }
 
-/* ---------- «Что делаю»: шахта с этажами (ServicesShaft) ---------- */
-/* Шахта огорожена сеткой-рабицей, как настоящий грузовой подъёмник (не тетрадная
-   клетка — её владелец попросил убрать 30.09). Ячейка 12×16 — ромб чуть вытянут.
-   Мягкие края (растворение в фоне) пробовали 30.09 — владелец отказался. */
-.shaft-mesh {
-  background-color: var(--color-steel-100);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='16'%3E%3Cpath d='M0 8L6 0L12 8L6 16Z' fill='none' stroke='%237d92a8' stroke-opacity='.45' stroke-width='1'/%3E%3C/svg%3E");
-  background-size: 12px 16px;
-  border-inline: 2px solid var(--color-steel-300);
-}
-
-/* Перекрытие в разрезе — штриховка, как на чертеже первого экрана */
+/* ---------- «Другие работы» на страницах услуг ---------- */
 .floor-slab {
   border-top: 1.5px solid var(--color-steel-400);
   background-image: repeating-linear-gradient(
@@ -625,13 +614,6 @@ body {
     var(--color-steel-300) 0 1.5px,
     transparent 1.5px 7px
   );
-}
-
-/* Ход кабины: длительность ставит компонент — чем дальше этаж, тем дольше */
-.shaft-cabin {
-  transition-property: transform, opacity;
-  transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  will-change: transform;
 }
 
 /* Номер этажа: контуром, пока этаж не текущий; залит сигнальным — когда текущий */
@@ -643,23 +625,10 @@ body {
     -webkit-text-stroke-color 0.4s;
 }
 
-.floor-num[data-lit],
 .group:hover .floor-num,
 .group:focus-visible .floor-num {
   color: var(--color-signal-500);
   -webkit-text-stroke-color: var(--color-signal-500);
-}
-
-/* Кнопка вызова мигает, пока кабина едет */
-@keyframes call-blink {
-  50% {
-    box-shadow: 0 0 0 5px rgb(245 158 11 / 0.25);
-    border-color: var(--color-signal-300);
-  }
-}
-
-.call-blink {
-  animation: call-blink 0.7s ease-in-out infinite;
 }
 
 /* ---------- «Узнайте свой подъёмник» (EquipmentGuide) ----------
@@ -767,7 +736,6 @@ body {
   .tg-fly,
   .max-pulse,
   .object-swap,
-  .call-blink,
   .proc-rise,
   .done-badge.is-shown,
   .done-spark,
@@ -799,7 +767,6 @@ body {
     transition: none;
   }
 
-  .shaft-cabin,
   .floor-num,
   .eq-move,
   .eq-lift,
