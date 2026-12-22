@@ -9,8 +9,10 @@ import {
   type PointerEvent,
   type Ref,
 } from "react";
-import { ArrowLeft, ArrowRight, Camera } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, Maximize2 } from "lucide-react";
 import { DeckArt, type DeckArtKind } from "./DeckArt";
+import { DeckPreviews, DeckViewer } from "./DeckPreviews";
+import styles from "./About.module.css";
 
 /**
  * Карточка стопки. Что показывается — по приоритету: фото (src) → логотипы
@@ -82,7 +84,7 @@ export function PhotoDeck({
   tone?: "light" | "dark";
   /** Подпись под фото (полоска как у полароида) */
   captions?: boolean;
-  pagination?: "counter" | "dots";
+  pagination?: "counter" | "dots" | "previews";
   /**
    * Пропорции листа (класс Tailwind). В «О мастере» лист выше — под вертикальные
    * фото с телефона: снимок помещается целиком, от верха до пола, без обрезки
@@ -93,6 +95,8 @@ export function PhotoDeck({
   initialIndex?: number;
 }) {
   const [order, setOrder] = useState(() => items.map((_, i) => (initialIndex + i) % items.length));
+  const [expanded, setExpanded] = useState(false);
+  const expandButton = useRef<HTMLButtonElement>(null);
   const [drag, setDrag] = useState<{ dx: number; dy: number } | null>(null);
   const [leaving, setLeaving] = useState<({ id: number } & Direction) | null>(
     null,
@@ -116,16 +120,14 @@ export function PhotoDeck({
     onChange?.(shown);
   }, [shown, onChange]);
 
-  useImperativeHandle(controllerRef, () => ({
-    show(index: number) {
-      if (index < 0 || index >= items.length) return;
-      window.clearTimeout(timer.current);
-      setLeaving(null);
-      setDrag(null);
-      // Стопка по кругу, начиная с нужного фото
-      setOrder(items.map((_, i) => (index + i) % items.length));
-    },
-  }));
+  function show(index: number) {
+    if (index < 0 || index >= items.length) return;
+    window.clearTimeout(timer.current);
+    setLeaving(null);
+    setDrag(null);
+    setOrder(items.map((_, i) => (index + i) % items.length));
+  }
+  useImperativeHandle(controllerRef, () => ({ show }));
 
   const canFlip = items.length > 1 && !leaving;
 
@@ -191,11 +193,12 @@ export function PhotoDeck({
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    e.currentTarget.focus({ preventScroll: true });
     if (e.key === "ArrowRight") {
-      e.preventDefault();
       next(RIGHT);
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
+    } else {
       previous();
     }
   }
@@ -234,6 +237,7 @@ export function PhotoDeck({
   if (items.length === 0) return null;
 
   const dark = tone === "dark";
+  const previews = pagination === "previews";
   const arrowClass = `flex h-11 w-11 items-center justify-center rounded-full border transition ${
     dark
       ? "border-steel-600 text-steel-300 hover:border-signal-500 hover:text-signal-400"
@@ -241,7 +245,7 @@ export function PhotoDeck({
   }`;
 
   return (
-    <div className="mx-auto w-full max-w-[320px]">
+    <div className={previews ? styles.album : "mx-auto w-full max-w-[320px]"}>
       <div
         role="group"
         aria-roledescription="стопка фотографий"
@@ -265,10 +269,9 @@ export function PhotoDeck({
               onPointerMove={isTop ? onPointerMove : undefined}
               onPointerUp={isTop ? onPointerUp : undefined}
               onPointerCancel={isTop ? onPointerCancel : undefined}
-              // Без белой рамки: фото/логотип/рисунок занимает весь лист. С подписью
-              // лист делится на две части, как карточки «Узнайте свой подъёмник»:
-              // сверху изображение, снизу тёмная полоса с подписью, между ними перелив
-              className={`absolute inset-0 flex flex-col overflow-hidden rounded-2xl bg-steel-500 shadow-xl ring-1 shadow-steel-950/20 ring-steel-200 select-none will-change-transform ${
+              className={`absolute inset-0 flex flex-col overflow-hidden rounded-2xl shadow-xl ring-1 shadow-steel-950/20 select-none will-change-transform ${
+                previews ? styles.sheet : "bg-steel-500 ring-steel-200"
+              } ${
                 isTop ? "cursor-grab touch-pan-y touch-pinch-zoom active:cursor-grabbing" : ""
               }`}
             >
@@ -300,25 +303,28 @@ export function PhotoDeck({
                   <Placeholder index={id} text={item.placeholder} />
                 )}
               </div>
-              {captions ? (
-                // Подпись — под фото, а не на нём: фото кончается ровно по границе,
-                // граница — тонкая светящаяся линия, ниже мягкая синяя полоса
-                <div className="relative bg-steel-500">
-                  <span
-                    aria-hidden
-                    className="deck-divider absolute inset-x-0 top-0 h-[3px]"
-                  />
-                  <p className="truncate px-4 pt-4 pb-3.5 text-center font-display text-sm font-extrabold text-white">
-                    {item.caption}
-                  </p>
+              {captions && (
+                <div className={styles.caption}>
+                  <span>{item.caption}</span>
+                  {previews && (
+                    <button ref={isTop ? expandButton : undefined} type="button"
+                      aria-label={`Увеличить — ${item.caption ?? item.alt ?? "Фотография"}`}
+                      aria-haspopup="dialog" disabled={!isTop}
+                      onPointerDown={event => event.stopPropagation()}
+                      onClick={() => setExpanded(true)}>
+                      <Maximize2 size={17} aria-hidden />
+                    </button>
+                  )}
                 </div>
-              ) : null}
+              )}
             </div>
           );
         })}
       </div>
 
-      {items.length > 1 ? (
+      {previews && items.length > 1 ? (
+        <DeckPreviews items={items} selected={shown} show={show} previous={previous} next={() => next()} />
+      ) : items.length > 1 ? (
         <div className="mt-8 flex items-center justify-center gap-4">
           <button
             type="button"
@@ -352,6 +358,10 @@ export function PhotoDeck({
           </button>
         </div>
       ) : null}
+      {expanded && <DeckViewer items={items} selected={shown} show={show} dismiss={() => {
+        setExpanded(false);
+        expandButton.current?.focus({ preventScroll: true });
+      }} />}
     </div>
   );
 }

@@ -51,34 +51,6 @@ body {
   overflow-x: clip;
 }
 
-/* Лампа на шкафу управления горит, пока платформа едет. */
-@keyframes lift-led {
-  0%,
-  13.9% {
-    opacity: 0.3;
-  }
-  14%,
-  45.9% {
-    opacity: 1;
-  }
-  46%,
-  63.9% {
-    opacity: 0.3;
-  }
-  64%,
-  95.9% {
-    opacity: 1;
-  }
-  96%,
-  100% {
-    opacity: 0.3;
-  }
-}
-
-.lift-led {
-  animation: lift-led 12s linear 2.2s infinite both;
-}
-
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -582,27 +554,11 @@ body {
   }
 }
 
-/* Стопка «О мастере»: фото сверху, подпись на своей полосе снизу (steel-500).
-   Фото не затемняем и не растворяем — градиент поверх наползал на сам
-   подъёмник и прятал пол (владелец, 30.09). Граница — тонкая линия, яркая в
-   центре и гаснущая к краям. */
-.deck-divider {
-  background: linear-gradient(
-    to right,
-    rgb(245 158 11 / 0),
-    rgb(245 158 11 / 0.55) 18%,
-    var(--color-signal-400) 50%,
-    rgb(245 158 11 / 0.55) 82%,
-    rgb(245 158 11 / 0)
-  );
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .lift-led,
   .hero-in,
   .hazard-march::before,
   .phone-ring,
@@ -658,6 +614,6 @@ body {
   }
 }
 
-html:has(.portfolio-dialog[open], #equipment dialog[open]) {
+html:has(.portfolio-dialog[open], #equipment dialog[open], #about dialog[open]) {
   overflow: hidden;
 }
