@@ -1,8 +1,8 @@
-import { site, has } from "@/content/site";
+import { site, has, type WorkKind } from "@/content/site";
 import { Section } from "./Section";
 import { ObjectsShowcase } from "./ObjectsShowcase";
 
-export function Objects() {
+export function Objects({ initialFilter }: { initialFilter?: WorkKind }) {
   if (!has(site.objects)) return null;
 
   return (
@@ -12,7 +12,7 @@ export function Objects() {
       title="Портфолио"
       lead="Выберите объект, чтобы посмотреть состав работ."
     >
-      <ObjectsShowcase objects={site.objects} filterable />
+      <ObjectsShowcase key={initialFilter ?? "all"} objects={site.objects} initialFilter={initialFilter} />
     </Section>
   );
 }

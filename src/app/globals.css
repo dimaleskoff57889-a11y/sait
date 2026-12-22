@@ -51,30 +51,6 @@ body {
   overflow-x: clip;
 }
 
-/* Жёлто-чёрная штриховка — код промышленной безопасности.
-   Используем узкой полосой, как разметку, а не как фон. */
-.hazard-stripe {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    var(--color-signal-500) 0 10px,
-    var(--color-steel-900) 10px 20px
-  );
-}
-
-/* Сетка-миллиметровка на первом экране — фон «чертежа». Гаснет к краям,
-   чтобы не спорить с текстом. */
-.blueprint-grid {
-  background-image:
-    linear-gradient(to right, rgb(125 146 168 / 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(125 146 168 / 0.09) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(
-    ellipse 80% 70% at 70% 45%,
-    black 30%,
-    transparent 75%
-  );
-}
-
 /* Лампа на шкафу управления горит, пока платформа едет. */
 @keyframes lift-led {
   0%,
@@ -606,35 +582,6 @@ body {
   }
 }
 
-/* ---------- «Другие работы» на страницах услуг ---------- */
-.floor-slab {
-  border-top: 1.5px solid var(--color-steel-400);
-  background-image: repeating-linear-gradient(
-    45deg,
-    var(--color-steel-300) 0 1.5px,
-    transparent 1.5px 7px
-  );
-}
-
-/* Номер этажа: контуром, пока этаж не текущий; залит сигнальным — когда текущий */
-.floor-num {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--color-steel-300);
-  transition:
-    color 0.4s,
-    -webkit-text-stroke-color 0.4s;
-}
-
-.group:hover .floor-num,
-.group:focus-visible .floor-num {
-  color: var(--color-signal-500);
-  -webkit-text-stroke-color: var(--color-signal-500);
-}
-
-/* ---------- «Узнайте свой подъёмник» (EquipmentGuide) ----------
-   Единицы в transform — единицы viewBox чертежа (160×120). Ход: кабина и
-   платформа — на этаж (46), ножницы раздвигаются в 1,35 раза, платформа над
-   ними поднимается на столько же (48 × 0,35 ≈ 16,8). */
 /* Стопка «О мастере»: фото сверху, подпись на своей полосе снизу (steel-500).
    Фото не затемняем и не растворяем — градиент поверх наползал на сам
    подъёмник и прятал пол (владелец, 30.09). Граница — тонкая линия, яркая в
@@ -648,79 +595,6 @@ body {
     rgb(245 158 11 / 0.55) 82%,
     rgb(245 158 11 / 0)
   );
-}
-
-/* Та же граница, но вертикальная — у карточек «Узнайте свой подъёмник» на
-   телефоне, где чертёж слева, а подпись справа */
-.deck-divider-v {
-  background: linear-gradient(
-    to bottom,
-    rgb(245 158 11 / 0),
-    rgb(245 158 11 / 0.55) 18%,
-    var(--color-signal-400) 50%,
-    rgb(245 158 11 / 0.55) 82%,
-    rgb(245 158 11 / 0)
-  );
-}
-
-.eq-move,
-.eq-lift,
-.eq-arms {
-  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.eq-arms {
-  transform-box: view-box;
-  transform-origin: 80px 98px;
-}
-
-.group:hover .eq-move {
-  transform: translateY(-46px);
-}
-
-.group:hover .eq-lift {
-  transform: translateY(-16.8px);
-}
-
-.group:hover .eq-arms {
-  transform: scaleY(1.35);
-}
-
-/* Один показ хода, когда карточка появилась при прокрутке */
-@keyframes eq-move-demo {
-  35%,
-  65% {
-    transform: translateY(-46px);
-  }
-}
-
-@keyframes eq-lift-demo {
-  35%,
-  65% {
-    transform: translateY(-16.8px);
-  }
-}
-
-@keyframes eq-arms-demo {
-  35%,
-  65% {
-    transform: scaleY(1.35);
-  }
-}
-
-.js-reveal [data-shown] .eq-move {
-  animation: eq-move-demo 2.6s cubic-bezier(0.65, 0, 0.35, 1)
-    calc(var(--reveal-delay, 0ms) + 500ms);
-}
-
-.js-reveal [data-shown] .eq-lift {
-  animation: eq-lift-demo 2.6s cubic-bezier(0.65, 0, 0.35, 1)
-    calc(var(--reveal-delay, 0ms) + 500ms);
-}
-
-.js-reveal [data-shown] .eq-arms {
-  animation: eq-arms-demo 2.6s cubic-bezier(0.65, 0, 0.35, 1)
-    calc(var(--reveal-delay, 0ms) + 500ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -767,19 +641,6 @@ body {
     transition: none;
   }
 
-  .floor-num,
-  .eq-move,
-  .eq-lift,
-  .eq-arms {
-    transition: none;
-  }
-
-  .js-reveal [data-shown] .eq-move,
-  .js-reveal [data-shown] .eq-lift,
-  .js-reveal [data-shown] .eq-arms {
-    animation: none;
-  }
-
   .max-pulse {
     opacity: 0;
   }
@@ -797,6 +658,6 @@ body {
   }
 }
 
-html:has(.portfolio-dialog[open]) {
+html:has(.portfolio-dialog[open], #equipment dialog[open]) {
   overflow: hidden;
 }

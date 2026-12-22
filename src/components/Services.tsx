@@ -3,22 +3,26 @@ import { servicePath } from "@/content/seo";
 import { ServicesShaft } from "./ServicesShaft";
 import styles from "./ServicesShaft.module.css";
 
-export function Services() {
-  if (!has(site.services)) return null;
+export function Services({ current }: { current?: string }) {
+  const id = current ? "other-services" : "services";
+  const floors = site.services.flatMap(({ title, text, page }, index) => {
+    if (current && (!page || page.slug === current)) return [];
+    return [{
+      number: index + 1,
+      title,
+      text,
+      kind: page?.objectsWork,
+      href: page ? servicePath({ page }) : undefined,
+    }];
+  });
+  if (!floors.length) return null;
 
   return (
-    <section id="services" aria-labelledby="services-title" className={styles.section}>
+    <section id={id} aria-labelledby="services-title" className={styles.section}>
       <div className={styles.layout}>
-        <ServicesShaft
-          floors={site.services.map(({ title, text, page }) => ({
-            title,
-            text,
-            kind: page?.objectsWork,
-            href: page ? servicePath({ page }) : undefined,
-          }))}
-        />
+        <ServicesShaft floors={floors} heading={current ? "Другие работы" : "Что делаю"} />
 
-        {has(site.brands) && (
+        {!current && has(site.brands) && (
           <div className="mt-8">
             <h3 className="text-sm font-semibold uppercase tracking-wide text-steel-300">
               Марки, с которыми работаю
@@ -30,7 +34,7 @@ export function Services() {
             </ul>
           </div>
         )}
-        {has(site.notDoing) && (
+        {!current && has(site.notDoing) && (
           <p className="mt-8 rounded-xl border border-steel-600 p-4 text-sm text-steel-200">
             <span className="font-semibold">Не берусь за:</span>{" "}
             {site.notDoing.join(", ")}.

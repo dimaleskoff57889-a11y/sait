@@ -14,5 +14,5 @@ export function LiftDiagram({ page }: { page?: ServicePage }) {
   });
 
   const initial = site.liftParts.find((p) => p.work === page?.objectsWork)?.id;
-  return <LiftExplorer parts={parts} initial={initial} compact={!!page} />;
+  return <LiftExplorer parts={parts} initial={initial} />;
 }

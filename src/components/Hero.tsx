@@ -1,12 +1,16 @@
-import { ArrowDownRight, Clock3, MapPin } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Clock3, MapPin } from "lucide-react";
 import { site, has } from "@/content/site";
+import type { ServiceWithPage } from "@/content/seo";
 import { ContactButtons } from "./ContactButtons";
-import { CountUp } from "./CountUp";
+import { Stats } from "./Stats";
 import { LiftDiagram } from "./LiftDiagram";
 import styles from "./Hero.module.css";
 
-export function Hero() {
-  const { title, subject } = site.hero;
+export function Hero({ service }: { service?: ServiceWithPage }) {
+  const { subject } = site.hero;
+  const heading = service?.page.h1 ?? `${site.hero.title} ${subject}`;
+  const highlight = subject && heading.endsWith(" " + subject);
 
   return (
     <section id="top" className={styles.hero}>
@@ -16,13 +20,20 @@ export function Hero() {
       <div className={styles.grid} aria-hidden />
       <div className={styles.layout}>
         <div className={styles.intro}>
+          {service && (
+            <nav aria-label="Навигационная цепочка" className={`hero-in ${styles.trail}`}>
+              <Link href="/">Главная</Link>
+              <ChevronRight size={14} aria-hidden />
+              <span aria-current="page">{service.title}</span>
+            </nav>
+          )}
           <div className={`hero-in ${styles.location}`}>
             <MapPin size={17} aria-hidden />
             <span>{site.geo.main}</span>
             {has(site.geo.trips) && <span>{site.geo.trips}</span>}
           </div>
-          <h1 className={`hero-in ${styles.title}`}>
-            {title}{" "}<span>{subject}</span>
+          <h1 className={`hero-in ${styles.title}`} data-service={service?.page.objectsWork}>
+            {highlight ? <>{heading.slice(0, -subject.length)}<span>{subject}</span></> : heading}
           </h1>
           <div className={`hero-in ${styles.contact}`}>
             <ContactButtons size="lg" />
@@ -32,21 +43,9 @@ export function Hero() {
           </div>
         </div>
         <div className={styles.diagram}>
-          <LiftDiagram />
+          <LiftDiagram page={service?.page} />
         </div>
-        <ul className={`hero-in ${styles.stats}`}>
-          {site.stats.filter((s) => has(s.value)).map((s) => (
-            <li key={s.label}>
-              <a href={s.href}>
-                <strong>
-                  {s.countUp ? <CountUp value={s.value} /> : s.value}
-                  <ArrowDownRight aria-hidden size={16} />
-                </strong>
-                <span>{s.label}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <Stats />
       </div>
       <div className="hazard-march h-1 w-full" aria-hidden />
     </section>

@@ -8,7 +8,7 @@ import { ServiceLift } from "./ServiceLift";
 import { ServiceArtwork } from "./ServiceArtwork";
 import styles from "./ServicesShaft.module.css";
 
-type Floor = { title: string; text: string; href?: string; kind?: WorkKind };
+type Floor = { number: number; title: string; text: string; href?: string; kind?: WorkKind };
 type Controls = {
   preview: (index: number) => void;
   leave: () => void;
@@ -18,7 +18,7 @@ type Trip = { floor: number; direction: "up" | "down" | null; duration: number }
 
 /** При прокрутке кабина следует за серединой экрана. Наведение, фокус
  * с клавиатуры и вызов имеют приоритет до следующей прокрутки. */
-export function ServicesShaft({ floors }: { floors: Floor[] }) {
+export function ServicesShaft({ floors, heading }: { floors: Floor[]; heading: string }) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const cabinRef = useRef<HTMLDivElement>(null);
   const slabs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -128,8 +128,8 @@ export function ServicesShaft({ floors }: { floors: Floor[] }) {
 
   return (
     <div className={styles.building}>
-      <h2 className={styles.title} id="services-title">Что делаю</h2>
-      <ServiceLift bodyRef={bodyRef} cabinRef={cabinRef} stop={stops[trip.floor]} floor={trip.floor + 1}
+      <h2 className={styles.title} id="services-title">{heading}</h2>
+      <ServiceLift bodyRef={bodyRef} cabinRef={cabinRef} stop={stops[trip.floor]} floor={floors[trip.floor].number}
         direction={trip.direction} duration={trip.duration} />
       <ol className={styles.floors}
         onPointerLeave={e => { if (e.pointerType === "mouse") controls.current?.leave(); }}
@@ -162,8 +162,8 @@ export function ServicesShaft({ floors }: { floors: Floor[] }) {
                 onClick={() => controls.current?.select(i, "call")}
                 aria-label={`Вызвать лифт: ${floor.title}`}
                 aria-pressed={active}>
-                <span aria-hidden className={`floor-num ${styles.number}`} data-lit={active || undefined}>
-                  {i + 1}
+                <span aria-hidden className={styles.number} data-lit={active || undefined}>
+                  {floor.number}
                 </span>
               </button>
               {floor.href ? (
@@ -172,7 +172,7 @@ export function ServicesShaft({ floors }: { floors: Floor[] }) {
                 </Link>
               ) : <div className={styles.details}>{details}</div>}
               <span ref={el => { slabs.current[i] = el; }}
-                className={`floor-slab ${styles.slab}`} aria-hidden />
+                className={styles.slab} aria-hidden />
             </li>
           );
         })}

@@ -1,4 +1,5 @@
-import { useId, type ReactNode, type Ref } from "react";
+import { useId, type Ref } from "react";
+import { Box, Crate } from "./LiftSolids";
 import type { LiftPart } from "@/content/site";
 
 // Одна проекция у шахты, подвижной рамы и ящиков. Передняя грань
@@ -12,42 +13,7 @@ const amber = "#ffb31c";
 const darkGold = "#81511f";
 export const travel = 161;
 
-type BoxProps = {
-  x: number; y: number; w: number; h: number; depth: number;
-  face?: string; side?: string; top?: string;
-  children?: ReactNode; flank?: ReactNode;
-};
-
-// x,y — нижний левый угол фасада, вложенные детали — от его верха.
-function Box({ x, y, w, h, depth, face = steel, side = deep, top = light, children, flank }: BoxProps) {
-  const rise = depth * .36;
-  const drop = w * .18;
-  return (
-    <g transform={`translate(${x} ${y-h})`}>
-      <path d={`M0 0l${depth} ${-rise} ${w} ${drop} ${-depth} ${rise}Z`} fill={top} />
-      <g transform={`translate(${w} ${drop}) matrix(1 -.36 0 1 0 0)`}>
-        <rect width={depth} height={h} fill={side} />
-        {flank}
-      </g>
-      <g transform="matrix(1 .18 0 1 0 0)">
-        <rect width={w} height={h} fill={face} />
-        {children}
-      </g>
-    </g>
-  );
-}
-
-function Crate({ x, y, w, h, depth }: BoxProps) {
-  return (
-    <Box x={x} y={y} w={w} h={h} depth={depth} face="#ad6e27" top="#ffbf52" side="#694221"
-      flank={<path d={`M${depth*.35} 2v${h-4}M${depth*.8} 2v${h-4}`} stroke="#d39852" />}>
-      <rect x={w*.4} width={w*.2} height={h*.3} fill="#744015" stroke="none" />
-      <path d={`M5 ${h-6}h11m-11-3h11`} stroke="#ffd681" strokeWidth="1.5" />
-    </Box>
-  );
-}
-
-function Motor({ drum }: { drum: Ref<SVGGElement> }) {
+function Motor({ drum }: { drum?: Ref<SVGGElement> }) {
   return (
     <>
       <Box x={164} y={81} w={126} h={8} depth={57} face="#1b3148" />
@@ -60,7 +26,7 @@ function Motor({ drum }: { drum: Ref<SVGGElement> }) {
         {[6,12,18,24].map(x => <path key={x} d={`M${x} ${-20-x*.5}a20 20 0 0 1 12 36`} />)}
         <circle r="20" fill={deep} />
         <circle r="15" fill={steel} />
-        <g ref={drum}>
+        <g ref={drum} style={drum ? undefined : { transform: "rotate(var(--drum-angle))" }}>
           <path d="M0 -14V14M-14 0H14" strokeWidth="2" />
           <circle r="6" fill={light} />
           <circle cx="0" cy="-10" r="2" stroke="none" fill={amber} />
@@ -138,17 +104,17 @@ export const pins: Record<LiftPart, { x: number; y: number; path: string }> = {
 };
 
 export function LiftIllustration({ active, onSelect, cabin, drum }: {
-  active: LiftPart;
-  onSelect: (id: LiftPart) => void;
-  cabin: Ref<SVGGElement>;
-  drum: Ref<SVGGElement>;
+  active?: LiftPart;
+  onSelect?: (id: LiftPart) => void;
+  cabin?: Ref<SVGGElement>;
+  drum?: Ref<SVGGElement>;
 }) {
   const uid = useId();
   const mesh = `url(#${uid}-mesh)`;
   const stripe = `url(#${uid}-stripe)`;
   const color = (key: LiftPart) => active === key ? amber : line;
   // Дублирующие HTML-кнопки с подписями доступны с клавиатуры.
-  const part = (key: LiftPart) => ({
+  const part = (key: LiftPart) => onSelect && ({
     stroke: color(key), onClick: () => onSelect(key), className: "cursor-pointer",
   });
 
@@ -202,7 +168,7 @@ export function LiftIllustration({ active, onSelect, cabin, drum }: {
         ))}
       </g>
       <g clipPath={`url(#${uid}-ropes)`}>
-        <g ref={cabin} className="lift-cabin">
+        <g ref={cabin} className="lift-cabin" style={cabin ? undefined : { transform: "translateY(var(--cabin-y))" }}>
           <g {...part("platform")}>
             <Platform stripe={stripe} />
             <path d="M167 306 232 284 371 310V418L307 445 167 420Z" fill="transparent" stroke="none"/>
@@ -229,12 +195,12 @@ export function LiftIllustration({ active, onSelect, cabin, drum }: {
       </g>
       <g {...part("cabinet")}><Cabinet /></g>
       <g {...part("station")}><Station /></g>
-      <g strokeWidth="1.6" pointerEvents="none">
+      {onSelect && <g strokeWidth="1.6" pointerEvents="none">
         {(Object.keys(pins) as LiftPart[]).map(key => {
           const {x,y,path} = pins[key];
           return <path key={key} d={`M${x} ${y}${path}`} stroke={active === key ? amber : "#8fadc8"} />;
         })}
-      </g>
+      </g>}
     </svg>
   );
 }

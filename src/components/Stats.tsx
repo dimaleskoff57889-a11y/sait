@@ -1,34 +1,24 @@
-import { site } from "@/content/site";
+import { ArrowDownRight } from "lucide-react";
+import { site, has } from "@/content/site";
 import { CountUp } from "./CountUp";
-import { revealDelay } from "./reveal";
+import styles from "./Hero.module.css";
 
 export function Stats() {
-  const items = site.stats.filter((s) => s.value.trim() !== "");
-  if (items.length === 0) return null;
-
+  const items = site.stats.filter(s => has(s.value));
+  if (!items.length) return null;
   return (
-    <div className="border-b border-steel-200 bg-white">
-      {/* На телефоне: первая цифра по центру во всю ширину, две другие — рядом
-          под ней; с sm — все три в ряд, как раньше */}
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-x-4 gap-y-5 px-4 py-8 text-center sm:grid-cols-3 sm:gap-8 sm:px-6 sm:py-10 sm:text-left">
-        {items.map((s, i) => (
-          <div
-            key={s.label}
-            data-reveal
-            style={revealDelay(i * 100)}
-            className={
-              i === 0 && items.length % 2 === 1
-                ? "col-span-2 sm:col-span-1"
-                : undefined
-            }
-          >
-            <div className="font-display text-3xl font-extrabold text-steel-900">
+    <ul className={`hero-in ${styles.stats}`}>
+      {items.map((s) => (
+        <li key={s.label}>
+          <a href={s.href}>
+            <strong>
               {s.countUp ? <CountUp value={s.value} /> : s.value}
-            </div>
-            <div className="mt-1 text-sm text-steel-500">{s.label}</div>
-          </div>
-        ))}
-      </div>
-    </div>
+              <ArrowDownRight aria-hidden size={16} />
+            </strong>
+            <span>{s.label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

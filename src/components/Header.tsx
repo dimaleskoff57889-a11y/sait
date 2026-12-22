@@ -5,7 +5,7 @@ import { HeaderNav, type NavLink } from "./HeaderNav";
 
 /**
  * На страницах услуг меню ведёт к местным разделам, а за
- * полным списком услуг и информацией о мастере возвращает на главную.
+ * полным списком услуг возвращает на главную.
  */
 export function Header({ home = false, service = false }: { home?: boolean; service?: boolean }) {
   const prefix = home ? "" : "/";
@@ -14,7 +14,7 @@ export function Header({ home = false, service = false }: { home?: boolean; serv
     { href: prefix + "#services", label: home ? "Услуги" : "Все услуги", icon: "services" },
     { href: local + "#equipment", label: "Подъёмники", mobile: "Типы подъёмников", icon: "equipment" },
     { href: local + "#objects", label: "Объекты", icon: "objects" },
-    { href: prefix + "#about", label: "О мастере", icon: "about" },
+    { href: local + "#about", label: "О мастере", icon: "about" },
     { href: local + "#process", label: "Как работаю", icon: "process" },
     { href: local + "#contacts", label: "Контакты", icon: "contacts" },
   ];

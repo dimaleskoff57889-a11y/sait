@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/Header";
 import { SectionTracker } from "@/components/ActiveSection";
-import { Stats } from "@/components/Stats";
+import { Hero } from "@/components/Hero";
+import { PartnersTicker } from "@/components/PartnersTicker";
+import { Services } from "@/components/Services";
+import { ServiceDetails } from "@/components/ServicePage";
+import { Objects } from "@/components/Objects";
+import { About } from "@/components/About";
 import { EquipmentSection } from "@/components/EquipmentGuide";
 import { Process } from "@/components/Process";
 import { Contacts } from "@/components/Contacts";
@@ -11,13 +16,6 @@ import { RevealObserver } from "@/components/RevealObserver";
 import { AnimationPauser } from "@/components/AnimationPauser";
 import { JsonLd } from "@/components/JsonLd";
 import { FloorIndicator, type Floor } from "@/components/FloorIndicator";
-import {
-  OtherServices,
-  ServiceHero,
-  ServiceIncludes,
-  ServiceObjects,
-  ServiceSigns,
-} from "@/components/ServicePage";
 import {
   breadcrumbSchema,
   businessSchema,
@@ -49,6 +47,7 @@ const FLOORS: Floor[] = [
   { id: "includes", label: "Что входит" },
   { id: "equipment", label: "Подъёмники" },
   { id: "objects", label: "Объекты" },
+  { id: "about", label: "О мастере" },
   { id: "process", label: "Как работаю" },
   { id: "other-services", label: "Другие работы" },
   { id: "contacts", label: "Связаться" },
@@ -86,14 +85,14 @@ export default async function ServiceRoute({ params }: Props) {
       />
       <Header service />
       <main>
-        <ServiceHero service={service} />
-        <Stats />
-        <ServiceSigns service={service} />
-        <ServiceIncludes service={service} />
+        <Hero service={service} />
+        <PartnersTicker />
+        <ServiceDetails service={service} />
         <EquipmentSection />
-        <ServiceObjects service={service} />
+        <Objects initialFilter={service.page.objectsWork} />
+        <About />
         <Process />
-        <OtherServices service={service} />
+        <Services current={service.page.slug} />
         <Contacts />
       </main>
       <Footer />

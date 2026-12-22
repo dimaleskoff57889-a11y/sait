@@ -130,11 +130,11 @@ function ProjectDialog({ objects, start, onDismiss }: {
   );
 }
 
-export function ObjectsShowcase({ objects, filterable = false }: {
+export function ObjectsShowcase({ objects, initialFilter }: {
   objects: WorkObject[];
-  filterable?: boolean;
+  initialFilter?: WorkKind;
 }) {
-  const [filter, setFilter] = useState<WorkKind | null>(null);
+  const [filter, setFilter] = useState<WorkKind | null>(initialFilter ?? null);
   const [start, setStart] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -143,7 +143,7 @@ export function ObjectsShowcase({ objects, filterable = false }: {
 
   return (
     <>
-      {filterable && ready && (
+      {ready && (
         <PortfolioFilter objects={objects} value={filter} onChange={setFilter} />
       )}
       <p className="sr-only" role="status">
