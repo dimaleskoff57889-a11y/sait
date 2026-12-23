@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Check } from "lucide-react";
 import type { Step } from "@/content/site";
 import { AssemblyScene } from "./AssemblyScene";
@@ -24,18 +24,17 @@ function wavePath(center: number) {
 }
 
 function Wave() {
+  const id = useId();
   const path = useRef<SVGPathElement>(null);
-  const line = useRef<SVGPathElement>(null);
+  const fill = useRef<SVGRectElement>(null);
   useEffect(() => {
     const start = performance.now();
     let frame = 0;
     function draw(now: number) {
       const t = Math.max(0, Math.min(1, (now - start) / travel));
       const center = 50 * (1 - Math.cos(Math.PI * t));
-      const d = wavePath(center);
-      line.current?.setAttribute("d", d);
-      path.current?.setAttribute("d", d);
-      path.current?.setAttribute("stroke-dasharray", center + " 100");
+      path.current?.setAttribute("d", wavePath(center));
+      fill.current?.setAttribute("width", String(center));
       if (t < 1) frame = requestAnimationFrame(draw);
     }
     frame = requestAnimationFrame(draw);
@@ -44,9 +43,12 @@ function Wave() {
 
   return (
     <svg aria-hidden className={styles.wave} viewBox="0 0 100 24" preserveAspectRatio="none">
-      <path ref={line} d="M0 16H100" fill="none" stroke="#7e9ab4" vectorEffect="non-scaling-stroke" />
-      <path ref={path} pathLength={100} fill="none" stroke="currentColor"
-        strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <defs>
+        <path ref={path} id={id} d="M0 16H100" fill="none" vectorEffect="non-scaling-stroke" />
+        <clipPath id={id + "-progress"}><rect ref={fill} width="0" height="24" /></clipPath>
+      </defs>
+      <use href={"#" + id} stroke="#7e9ab4" />
+      <use href={"#" + id} stroke="currentColor" strokeWidth="2" clipPath={`url(#${id}-progress)`} />
     </svg>
   );
 }
@@ -58,10 +60,12 @@ export function ProcessWave({ steps }: { steps: Step[] }) {
   const [visible, setVisible] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [hover, setHover] = useState(false);
+  const [keyboard, setKeyboard] = useState(false);
+  const [touching, setTouching] = useState(false);
   const [reading, setReading] = useState(false);
   const [traveling, setTraveling] = useState(false);
   const last = steps.length - 1;
-  const running = visible && !reduced && !hover && !reading;
+  const running = visible && !reduced && !hover && !keyboard && !touching;
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -88,26 +92,21 @@ export function ProcessWave({ steps }: { steps: Step[] }) {
   useEffect(() => {
     setTraveling(false);
     if (!running || last < 1) return;
-    const duration = interval[stage] ?? 5000;
+    // Ручной выбор оставляет время на чтение, затем цикл идёт с этого места.
+    const duration = reading ? readTime : (interval[stage] ?? 5000);
     const wave = stage < last && window.matchMedia("(min-width: 48rem)").matches
       ? window.setTimeout(() => setTraveling(true), duration - travel)
       : undefined;
     const timer = window.setTimeout(() => {
       setTraveling(false);
+      setReading(false);
       setStage(stage === last ? 0 : stage + 1);
     }, duration);
     return () => {
       window.clearTimeout(wave);
       window.clearTimeout(timer);
     };
-  }, [running, last, stage]);
-
-  // После ручного выбора оставляем время на чтение, в том числе при свайпе.
-  useEffect(() => {
-    if (!reading || !visible) return;
-    const timer = window.setTimeout(() => setReading(false), readTime);
-    return () => window.clearTimeout(timer);
-  }, [stage, reading, visible]);
+  }, [running, last, stage, reading]);
 
   function select(index: number) {
     setReading(true);
@@ -119,13 +118,22 @@ export function ProcessWave({ steps }: { steps: Step[] }) {
   useEffect(() => {
     const track = list.current!;
     const target = track.children[stage] as HTMLElement;
-    if (track.scrollWidth <= track.clientWidth) return;
-    const far = Math.abs(track.scrollLeft - target.offsetLeft) > track.clientWidth * 1.2;
-    track.scrollTo({ left: target.offsetLeft, behavior: reduced || far ? "instant" : "smooth" });
-  }, [stage, reduced]);
+    let width = track.clientWidth;
+    function align(smooth: boolean) {
+      if (track.scrollWidth <= width) return;
+      const gap = Math.abs(track.scrollLeft - target.offsetLeft);
+      track.scrollTo({ left: target.offsetLeft, behavior: smooth && gap < width * 1.2 ? "smooth" : "instant" });
+    }
+    align(!reduced);
 
-  useEffect(() => {
-    const track = list.current!;
+    // При смене ориентации одна и та же кнопка и иллюстрация остаются выбранными.
+    const observer = new ResizeObserver(() => {
+      if (width === track.clientWidth) return;
+      width = track.clientWidth;
+      align(false);
+    });
+    observer.observe(track);
+
     let settle: number | undefined;
     function scroll() {
       window.clearTimeout(settle);
@@ -137,16 +145,19 @@ export function ProcessWave({ steps }: { steps: Step[] }) {
     }
     track.addEventListener("scroll", scroll, { passive: true });
     return () => {
+      observer.disconnect();
       track.removeEventListener("scroll", scroll);
       window.clearTimeout(settle);
     };
-  }, [stage, last]);
+  }, [stage, last, reduced]);
 
   return (
     <div ref={root} className={styles.sequence}
       style={{ "--steps": steps.length } as CSSProperties}
       data-visible={visible || undefined} data-reading={reading || undefined}>
       <div role="group" aria-label="Выбрать этап работы" className={styles.rail}
+        onFocus={event => setKeyboard(event.target.matches(":focus-visible"))}
+        onBlur={() => setKeyboard(false)}
         onPointerLeave={() => setHover(false)}>
         {steps.map((step, i) => (
           <button type="button" key={step.title}
@@ -155,7 +166,7 @@ export function ProcessWave({ steps }: { steps: Step[] }) {
             aria-current={stage === i ? "step" : undefined}
             data-passed={i < stage || undefined}
             onPointerMove={event => {
-              if (event.pointerType !== "mouse" || !event.movementX && !event.movementY) return;
+              if (event.pointerType !== "mouse") return;
               setHover(true);
               if (i !== stage) {
                 setReading(false);
@@ -170,7 +181,10 @@ export function ProcessWave({ steps }: { steps: Step[] }) {
           </button>
         ))}
       </div>
-      <ol className={styles.steps} ref={list}>
+      <ol className={styles.steps} ref={list}
+        onTouchStart={() => setTouching(true)}
+        onTouchEnd={() => setTouching(false)}
+        onTouchCancel={() => setTouching(false)}>
         {steps.map((step, i) => (
           <li key={step.title} id={`process-step-${i}`} data-active={stage === i || undefined}>
             <div className={styles.art} aria-hidden>

@@ -11,10 +11,10 @@ const copper = "#995516";
 
 // Пример разговора виден при выборе первого этапа.
 const chat = [
-  "Здравствуйте! На складе встал грузовой подъёмник.",
-  "Здравствуйте! Какой подъёмник, сколько этажей?",
-  "Шахтный, на два этажа.",
-  "Приеду, посмотрю на месте и оценю.",
+  ["Здравствуйте! На складе встал грузовой подъёмник.", "Встал подъёмник."],
+  ["Здравствуйте! Какой подъёмник, сколько этажей?", "Сколько этажей?"],
+  ["Шахтный, на два этажа.", "Два этажа."],
+  ["Приеду, посмотрю на месте и оценю.", "Приеду на осмотр."],
 ];
 
 function Phone() {
@@ -188,7 +188,7 @@ function Warranty() {
         <path d="M145 20v18h18Z" fill="#789cbd"/>
         <path d="M89 44h48m-48 7h39M88 64h57M88 73h57M88 83h57M88 93h57M88 103h57M88 113h41M88 123h35" stroke={edge}/>
       </g>
-      <g className={styles.shield}>
+      <g>
         <path d="M39 54q27-2 48-18l9 1q17 13 44 17v37q0 40-45 61h-9q-47-21-47-62Z" fill={dark}/>
         <path d="M39 54q29-4 48-18 17 14 47 18v36q0 39-48 62-47-21-47-62Z" fill={amber} stroke={gold} strokeWidth="2"/>
         <path d="M47 61q22-4 40-16 17 12 39 16v29q0 33-40 53-39-19-39-53Z" fill="#294965" stroke={dark} />
@@ -226,7 +226,11 @@ export const AssemblyScene = memo(function AssemblyScene({ stage }: { stage: num
         <Drawing />
       </svg>
       {stage === 0 && <div className={styles.chat}>
-        {chat.map((text, i) => <span key={i} style={{animationDelay: i * 620 + "ms"}}>{text}</span>)}
+        {chat.map(([text, short], i) => (
+          <span key={i} style={{ animationDelay: i * 620 + "ms" }} data-short={short}>
+            <span>{text}</span>
+          </span>
+        ))}
       </div>}
     </>
   );

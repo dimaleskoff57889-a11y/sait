@@ -196,7 +196,7 @@ button:not(:last-child) .number::after {
   font-size: clamp(14px, 1.32vw, 16px);
   line-height: 1.5;
   color: #c3d4e4;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .done {
   position: absolute;
@@ -204,7 +204,7 @@ button:not(:last-child) .number::after {
   align-items: center;
   gap: 3px;
   left: 50%;
-  bottom: -5px;
+  bottom: -7px;
   translate: -50% 0;
   padding: 3px 10px;
   background: #13382f;
@@ -216,6 +216,18 @@ button:not(:last-child) .number::after {
   opacity: 0;
 }
 [data-active] .done { opacity: 1; }
+@media (width >= 70rem) {
+  .steps [data-active]:last-child .art { z-index: 2; pointer-events: none; }
+  .done {
+    top: calc(100% + 12px + var(--diameter) / 2);
+    left: calc(50% + var(--diameter) / 2 + 6px);
+    bottom: auto;
+    translate: 0 -50%;
+    padding: 3px 6px;
+    gap: 2px;
+    font-size: 12px;
+  }
+}
 .chat {
   display: none;
   position: absolute;
@@ -227,7 +239,7 @@ button:not(:last-child) .number::after {
   font-size: clamp(11px, 5.5cqw, 14px);
   line-height: 1.25;
 }
-.chat span {
+.chat > span {
   border-radius: 9px 9px 9px 1px;
   background: #304d68;
   border: 1px solid #6487a8;
@@ -235,7 +247,7 @@ button:not(:last-child) .number::after {
   padding: 4px 8px;
   max-width: 93%;
 }
-.chat span:nth-child(even) {
+.chat > span:nth-child(even) {
   align-self: flex-end;
   border-color: #ffc652;
   background: #ffb31c;
@@ -283,11 +295,13 @@ button:not(:last-child) .number::after {
   .steps h3 { min-height: 0; font-size: clamp(17px, 4.55vw, 21px); }
   .steps p { font-size: 16px; max-width: 38ch; text-wrap: balance; }
   .chat { inset: 4px 8px; gap: 7px; }
-  .chat span { padding: 6px 10px; }
+  .chat > span { padding: 6px 10px; }
 }
-@media (width < 48rem), (width >= 65rem) {
-  [data-reading] [data-active]:first-child .sketch { opacity: .14; }
-  [data-reading] [data-active] .chat { display: flex; }
+[data-reading] [data-active]:first-child .sketch { opacity: .14; }
+[data-reading] [data-active] .chat { display: flex; }
+@media (48rem <= width < 65rem) {
+  .chat > span > span { display: none; }
+  .chat > span::before { content: attr(data-short); }
 }
 @media (scripting: none) {
   .rail { display: none; }
@@ -303,7 +317,7 @@ button:not(:last-child) .number::after {
   [data-visible] [aria-current] .number::before { animation: rise .5s ease-out; }
   [data-visible] [data-active] .message { animation: appear .5s ease-out both; }
   [data-visible] [data-active] .reply { animation: appear .5s ease-out .65s both; }
-  [data-visible] [data-active] .chat span { animation: appear .35s ease-out both; }
+  [data-visible] [data-active] .chat > span { animation: appear .35s ease-out both; }
   [data-visible] [data-active] .dimensions { animation: appear .48s both; }
   [data-visible] [data-active] .sizes { animation: appear .5s ease-out .55s both; }
   [data-visible] [data-active] .ink, [data-visible] [data-active] .tick {
@@ -358,6 +372,6 @@ button:not(:last-child) .number::after {
   70% { transform: scale(.93); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sequence *, .number::before { transition: none; }
+  .sequence *, .steps h3, .number::before, .art::before { transition: none; }
   [data-active] .sketch { transform: none; }
 }
