@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowLeft, CalendarCheck, CalendarClock, Files, Globe } from "lucide-react";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { PolicyContents } from "./PolicyContents";
+import { PolicyDrawing } from "./PolicyDrawing";
+import styles from "./Privacy.module.css";
 import { site, has } from "@/content/site";
 import { pageMetadata } from "@/content/seo";
 
@@ -43,27 +49,53 @@ const POLICY_VERSION = "1.0";
 const BLANK = "__________";
 const or = (value: string) => (has(value) ? value : BLANK);
 
-function Section({
-  title,
-  children,
-}: {
-  title: string;
+const chapters = {
+  1: { title: "Общие положения" },
+  2: { title: "Основные понятия" },
+  3: { title: "Принципы обработки персональных данных", label: "Принципы обработки" },
+  4: { title: "Цели, правовые основания и условия обработки персональных данных", label: "Цели и правовые основания" },
+  5: { title: "Передача персональных данных третьим лицам и поручение обработки", label: "Передача третьим лицам" },
+  6: { title: "Файлы cookie и сервисы аналитики", label: "Cookie и аналитика" },
+  7: { title: "Трансграничная передача персональных данных", label: "Трансграничная передача" },
+  8: { title: "Меры, направленные на выполнение обязанностей и обеспечение безопасности персональных данных", label: "Защита данных" },
+  9: { title: "Права Субъекта и порядок рассмотрения обращений", label: "Права и обращения" },
+  10: { title: "Обработка персональных данных несовершеннолетних", label: "Данные несовершеннолетних" },
+  11: { title: "Сроки обработки и уничтожение персональных данных", label: "Сроки и уничтожение" },
+  12: { title: "Специальные категории и биометрические персональные данные", label: "Особые данные и биометрия" },
+  13: { title: "Персональные данные, разрешённые Субъектом для распространения", label: "Распространение данных" },
+  14: { title: "Актуализация Политики", label: "Обновление политики" },
+  15: { title: "Контактные данные" },
+};
+
+function PolicyDocument({ children }: { children: React.ReactNode }) {
+  return (
+    <div className={styles.layout}>
+      <PolicyContents entries={Object.values(chapters)} />
+      <article className={styles.document} aria-labelledby="policy-title">{children}</article>
+    </div>
+  );
+}
+
+function Section({ number, children }: {
+  number: keyof typeof chapters;
   children: React.ReactNode;
 }) {
+  const id = `section-${number}`;
   return (
-    <section>
-      <h2 className="text-base font-semibold text-steel-900">{title}</h2>
-      <div className="mt-3 space-y-3">{children}</div>
+    <section id={id} aria-labelledby={`${id}-title`} tabIndex={-1}>
+      <h2 id={`${id}-title`}>
+        <span className={styles.number}>{number}.</span>{" "}
+        <span>{chapters[number].title}</span>
+      </h2>
+      <div className={styles.body}>{children}</div>
     </section>
   );
 }
 
 function List({ items }: { items: React.ReactNode[] }) {
   return (
-    <ul className="list-disc space-y-1.5 pl-5 marker:text-steel-300">
-      {items.map((item, i) => (
-        <li key={i}>{item}</li>
-      ))}
+    <ul className={styles.list}>
+      {items.map((item, i) => <li key={i}>{item}</li>)}
     </ul>
   );
 }
@@ -71,10 +103,10 @@ function List({ items }: { items: React.ReactNode[] }) {
 /** Понятия раздела 2: термин жирным, как в шаблоне */
 function Terms({ items }: { items: [string, string][] }) {
   return (
-    <ul className="space-y-2">
+    <ul className={styles.terms}>
       {items.map(([term, text]) => (
         <li key={term}>
-          <strong className="font-semibold text-steel-900">{term}</strong> — {text}
+          <strong>{term}</strong> — {text}
         </li>
       ))}
     </ul>
@@ -105,17 +137,12 @@ function Purpose({
   values: [string, string, string, string, string, string, string, string];
 }) {
   return (
-    <div className="rounded-xl border border-steel-200 bg-steel-50/60">
-      <h3 className="border-b border-steel-200 px-4 py-3 text-sm font-semibold text-steel-900">
-        {title}
-      </h3>
-      <dl className="divide-y divide-steel-200/70">
+    <div className={styles.purpose}>
+      <h3>{title}</h3>
+      <dl>
         {PURPOSE_ROWS.map((label, i) => (
-          <div
-            key={label}
-            className="grid gap-1 px-4 py-2.5 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-4"
-          >
-            <dt className="text-xs font-semibold text-steel-500">{label}</dt>
+          <div key={label}>
+            <dt>{label}</dt>
             <dd>{values[i]}</dd>
           </div>
         ))}
@@ -124,25 +151,25 @@ function Purpose({
   );
 }
 
-/** Таблица: на узком экране прокручивается вбок, страница при этом не ломается */
+/** На узком экране каждую строку показываем вместе с названиями столбцов. */
 function Table({ headers, rows }: { headers: string[]; rows: string[][] }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-steel-200">
-      <table className="w-full min-w-[480px] text-left">
-        <thead className="bg-steel-50 text-xs font-semibold text-steel-500">
+    <div className={styles.table}>
+      <table>
+        <thead>
           <tr>
             {headers.map((h) => (
-              <th key={h} className="px-4 py-2.5 align-top">
+              <th key={h} scope="col">
                 {h}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-steel-200/70">
+        <tbody>
           {rows.map((row, i) => (
             <tr key={i}>
               {row.map((cell, j) => (
-                <td key={j} className="px-4 py-2.5 align-top">
+                <td key={j} data-label={headers[j]}>
                   {cell}
                 </td>
               ))}
@@ -170,28 +197,36 @@ export default function PrivacyPage() {
   const policyUrl = `${siteUrl}/privacy/`;
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-        <Link href="/" className="text-sm text-steel-500 hover:text-steel-900">
-          ← На главную
-        </Link>
+    <>
+      <Header />
+      <main className={styles.page} id="top">
+        <div className={styles.cover}>
+          <div className={styles.sheet}>
+            <div className={styles.intro}>
+              <Link href="/" className={styles.home}><ArrowLeft size={18} aria-hidden />На главную</Link>
+              <h1 id="policy-title">Политика <span>в отношении обработки</span> <span>персональных данных</span></h1>
+              <p className={styles.operator}>{operator}</p>
+            </div>
+            <PolicyDrawing />
+            <dl className={styles.meta}>
+              <div>
+                <dt><Files aria-hidden />Версия:</dt><dd>{POLICY_VERSION}</dd>
+              </div>
+              <div>
+                <dt><CalendarCheck aria-hidden />Дата утверждения:</dt><dd>{or(policyDate)}</dd>
+              </div>
+              <div>
+                <dt><CalendarClock aria-hidden />Дата последнего обновления:</dt><dd>{or(policyUpdated)}</dd>
+              </div>
+              <div>
+                <dt><Globe aria-hidden />Адрес сайта:</dt><dd>{siteUrl}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
 
-        <h1 className="mt-6 text-2xl font-bold tracking-tight text-steel-900 sm:text-3xl">
-          Политика в отношении обработки персональных данных
-        </h1>
-        <p className="mt-3 text-base font-medium text-steel-800">{operator}</p>
-        <p className="mt-3 text-sm leading-relaxed text-steel-500">
-          Версия: {POLICY_VERSION}
-          <br />
-          Дата утверждения: {or(policyDate)}
-          <br />
-          Дата последнего обновления: {or(policyUpdated)}
-          <br />
-          Адрес сайта: {siteUrl}
-        </p>
-
-        <div className="mt-10 space-y-10 text-sm leading-relaxed text-steel-700">
-          <Section title="1. Общие положения">
+        <PolicyDocument>
+          <Section number={1}>
             <p>
               1.1. Настоящая Политика определяет политику {operatorGenitive}{" "}
               (далее — Оператор) в отношении обработки персональных данных и
@@ -249,7 +284,7 @@ export default function PrivacyPage() {
             </p>
           </Section>
 
-          <Section title="2. Основные понятия">
+          <Section number={2}>
             <p>В настоящей Политике используются следующие понятия:</p>
             <Terms
               items={[
@@ -355,7 +390,7 @@ export default function PrivacyPage() {
             />
           </Section>
 
-          <Section title="3. Принципы обработки персональных данных">
+          <Section number={3}>
             <p>
               Оператор обрабатывает персональные данные в соответствии с
               принципами, установленными статьёй 5 152-ФЗ:
@@ -375,7 +410,7 @@ export default function PrivacyPage() {
             />
           </Section>
 
-          <Section title="4. Цели, правовые основания и условия обработки персональных данных">
+          <Section number={4}>
             <p>
               Оператор обрабатывает персональные данные только в конкретных,
               заранее определённых и законных целях.
@@ -438,7 +473,7 @@ export default function PrivacyPage() {
             />
           </Section>
 
-          <Section title="5. Передача персональных данных третьим лицам и поручение обработки">
+          <Section number={5}>
             <p>
               5.1. Оператор предоставляет персональные данные третьим лицам или
               поручает их обработку только при наличии законного основания и в
@@ -493,7 +528,7 @@ export default function PrivacyPage() {
             </p>
           </Section>
 
-          <Section title="6. Файлы cookie и сервисы аналитики">
+          <Section number={6}>
             <p>
               6.1. На Сайте не используются файлы cookie и аналогичные
               технологии (локальное хранилище браузера, пиксели, счётчики). Если
@@ -530,7 +565,7 @@ export default function PrivacyPage() {
             </p>
           </Section>
 
-          <Section title="7. Трансграничная передача персональных данных">
+          <Section number={7}>
             <p>
               7.1. Оператор не осуществляет трансграничную передачу
               персональных данных.
@@ -545,7 +580,7 @@ export default function PrivacyPage() {
             </p>
           </Section>
 
-          <Section title="8. Меры, направленные на выполнение обязанностей и обеспечение безопасности персональных данных">
+          <Section number={8}>
             <p>
               8.1. Оператор принимает необходимые и достаточные правовые,
               организационные и технические меры, предусмотренные статьями 18.1
@@ -589,7 +624,7 @@ export default function PrivacyPage() {
             />
           </Section>
 
-          <Section title="9. Права Субъекта и порядок рассмотрения обращений">
+          <Section number={9}>
             <p>9.1. Субъект имеет следующие права:</p>
             <Table
               headers={["Право", "Содержание", "Норма 152-ФЗ"]}
@@ -731,7 +766,7 @@ export default function PrivacyPage() {
             </p>
           </Section>
 
-          <Section title="10. Обработка персональных данных несовершеннолетних">
+          <Section number={10}>
             <p>
               10.1. Оператор не осуществляет целенаправленную обработку
               персональных данных несовершеннолетних: Сайт и услуги Оператора
@@ -749,7 +784,7 @@ export default function PrivacyPage() {
             </p>
           </Section>
 
-          <Section title="11. Сроки обработки и уничтожение персональных данных">
+          <Section number={11}>
             <p>
               11.1. Срок обработки персональных данных, включая их хранение,
               определяется отдельно для каждой цели в разделе 4 настоящей
@@ -797,15 +832,15 @@ export default function PrivacyPage() {
             />
           </Section>
 
-          <Section title="12. Специальные категории и биометрические персональные данные">
-            <h3 className="font-semibold text-steel-900">
+          <Section number={12}>
+            <h3>
               12.1. Специальные категории персональных данных
             </h3>
             <p>
               Оператор не обрабатывает специальные категории персональных
               данных, предусмотренные статьёй 10 152-ФЗ.
             </p>
-            <h3 className="pt-2 font-semibold text-steel-900">
+            <h3>
               12.2. Биометрические персональные данные
             </h3>
             <p>
@@ -814,7 +849,7 @@ export default function PrivacyPage() {
             </p>
           </Section>
 
-          <Section title="13. Персональные данные, разрешённые Субъектом для распространения">
+          <Section number={13}>
             <p>
               13.1. Оператор не распространяет персональные данные
               неопределённому кругу лиц.
@@ -825,7 +860,7 @@ export default function PrivacyPage() {
             </p>
           </Section>
 
-          <Section title="14. Актуализация Политики">
+          <Section number={14}>
             <p>
               14.1. Оператор пересматривает настоящую Политику при изменении
               законодательства Российской Федерации, фактических целей и
@@ -851,7 +886,7 @@ export default function PrivacyPage() {
             </p>
           </Section>
 
-          <Section title="15. Контактные данные">
+          <Section number={15}>
             <p>
               По всем вопросам, связанным с обработкой персональных данных и
               настоящей Политикой, можно обратиться к Оператору:
@@ -868,8 +903,9 @@ export default function PrivacyPage() {
               ]}
             />
           </Section>
-        </div>
-      </div>
-    </div>
+        </PolicyDocument>
+      </main>
+      <Footer />
+    </>
   );
 }
