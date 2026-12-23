@@ -39,9 +39,9 @@ html {
   scroll-behavior: smooth;
 }
 
-/* При прямом входе в контакты или подвал высота предыдущих блоков ещё меняется.
-   До инициализации страницы браузер сам удерживает якорь при загрузке шрифтов. */
-html:not(.js-reveal):has(#contacts:target, #footer:target) {
+/* При открытии ссылки на раздел высота блоков выше ещё меняется.
+   До загрузки страницы браузер сам удерживает якорь, затем меню листает плавно. */
+html:not(.js-reveal):has(main > section:target, #companies:target, #footer:target) {
   scroll-behavior: auto;
 }
 

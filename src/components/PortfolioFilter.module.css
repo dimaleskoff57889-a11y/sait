@@ -196,6 +196,10 @@
   }
 }
 
+@media (scripting: none) {
+  .selector { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stop, .platform, .drawing {
     transition: none;

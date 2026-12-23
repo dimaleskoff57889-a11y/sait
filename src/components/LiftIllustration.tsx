@@ -99,7 +99,7 @@ export const pins: Record<LiftPart, { x: number; y: number; path: string }> = {
   drive: { x: 65, y: 58, path: "H127L153 53H179" },
   cabinet: { x: 492, y: 67, path: "H440L385 129H369" },
   guides: { x: 65, y: 196, path: "H130L144 182H168" },
-  station: { x: 492, y: 191, path: "H436L386 242H351" },
+  station: { x: 492, y: 181, path: "H436L386 242H351" },
   platform: { x: 65, y: 344, path: "H111L137 318M137 268V420M132 268h10M132 420h10" },
 };
 

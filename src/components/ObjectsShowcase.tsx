@@ -143,9 +143,8 @@ export function ObjectsShowcase({ objects, initialFilter }: {
 
   return (
     <>
-      {ready && (
-        <PortfolioFilter objects={objects} value={filter} onChange={setFilter} />
-      )}
+      {/* Шкала сразу занимает место, чтобы разделы под портфолио не смещались. */}
+      <PortfolioFilter objects={objects} value={filter} onChange={setFilter} />
       <p className="sr-only" role="status">
         {filter ? `Показаны объекты по виду работ «${workLabels[filter]}»` : "Показаны все объекты"}
       </p>
