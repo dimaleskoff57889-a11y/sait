@@ -1,5 +1,6 @@
 .section {
   position: relative;
+  container-type: inline-size;
   color: #edf5fe;
   background:
     radial-gradient(ellipse at 63% 75%, #25405b 0, transparent 66%),
@@ -113,12 +114,36 @@
   min-width: 0;
 }
 .belt {
-  --slot: 25%;
+  --slot: 25cqw;
+  --fade: clamp(56px, 50vw - 32rem, 23vw);
+  position: relative;
+  container-type: inline-size;
+  /* Открываем левое поле до края секции, сохраняя исходную ширину ряда. */
+  margin-left: calc(50% - 50cqw);
+  padding-left: calc(50cqw - 50%);
   min-width: 0;
   flex: 1;
   overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black var(--fade));
   touch-action: pan-y pinch-zoom;
   user-select: none;
+}
+/* Две узкие неподвижные зоны размытия, плавно усиливающегося на выходе. */
+.belt::before,
+.belt::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  width: var(--fade);
+  pointer-events: none;
+  backdrop-filter: blur(2px);
+  mask-image: linear-gradient(to right, black 30%, transparent);
+}
+.belt::after {
+  width: calc(var(--fade) * .68);
+  backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to right, black 20%, transparent);
 }
 .truck {
   width: 19.5%;
@@ -182,9 +207,10 @@
 
 .frame {
   position: relative;
+  margin-left: -50vw;
   height: 42px;
   border-bottom: 1px solid #638099;
-  background: url(/conveyor-support.svg) left bottom/var(--slot) 27px repeat-x;
+  background: url(/conveyor-support.svg) right bottom/var(--slot) 27px repeat-x;
 }
 .rollers {
   position: absolute;
@@ -200,6 +226,7 @@
 .frame span {
   position: absolute;
   top: 0;
+  right: 0;
   width: 17px;
   height: 17px;
   border-radius: 50%;
@@ -208,7 +235,6 @@
     conic-gradient(#ffb31c 12%,#1d334a 12% 50%,#ffb31c 50% 62%,#1d334a 62%);
   box-shadow: 0 0 0 2px #19293b;
 }
-.frame span:last-child { right: 0; }
 
 @media (width < 57rem) {
   .truck { display: none; }
@@ -225,8 +251,8 @@
   .title::before { width: 19px; height: 7px; }
   .more { font-size: 14px; }
   .ruler::after { display:none; }
-  .belt { --slot: 50%; }
-  .frame { height:35px; background-size: 50% 20px; }
+  .belt { --slot: 50cqw; }
+  .frame { height:35px; background-size: var(--slot) 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .buttons .play { display:none; }

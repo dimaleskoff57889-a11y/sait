@@ -11,25 +11,35 @@ const slotTime = 4500;
 export function CompanyConveyor({ partners }: { partners: Partner[] }) {
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  const wheels = useRef<HTMLDivElement>(null);
+  const wheel = useRef<HTMLSpanElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const controls = useRef<{ step: (by: Direction) => void; toggle: () => void } | null>(null);
   const [auto, setAuto] = useState(true);
+  const [leading, setLeading] = useState(2);
   const count = partners.length;
 
   useEffect(() => {
     if (count < 2) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Слева от основной сетки добавляем столько же ящиков, сколько помещается до края окна.
+    const row = track.current!;
+    const resize = new ResizeObserver(() => {
+      const width = row.firstElementChild!.getBoundingClientRect().width;
+      if (width) setLeading(Math.ceil(row.offsetLeft / width));
+    });
+    resize.observe(section.current!);
+    resize.observe(row);
     const timing = { duration: slotTime * count, iterations: Infinity, easing: "linear" };
     // Полный оборот ленты без перестановки узлов и пауз между ящиками.
-    const belt = track.current!.animate([
+    const belt = row.animate([
       { transform: "translateX(0)" },
       { transform: `translateX(calc(var(--slot) * ${-count}))` },
     ], timing);
-    const rollers = Array.from(wheels.current!.querySelectorAll("span"), wheel =>
-      wheel.animate([{ transform: "rotate(0turn)" }, { transform: `rotate(${-3 * count}turn)` }], timing)
-    );
-    const motions = [belt, ...rollers];
+    const roller = wheel.current!.animate([
+      { transform: "rotate(0turn)" },
+      { transform: `rotate(${-3 * count}turn)` },
+    ], timing);
+    const motions = [belt, roller];
     let running = true;
     let visible = false;
     let frame = 0;
@@ -91,6 +101,7 @@ export function CompanyConveyor({ partners }: { partners: Partner[] }) {
     sync();
     return () => {
       controls.current = null;
+      resize.disconnect();
       cancelAnimationFrame(frame);
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
@@ -99,10 +110,13 @@ export function CompanyConveyor({ partners }: { partners: Partner[] }) {
     };
   }, [count]);
 
-  // На стыке видны не более четырёх ящиков, на телефоне — двух.
-  const loads = count > 1
-    ? [...partners, ...Array.from({ length: 4 }, (_, i) => partners[i % count])]
-    : partners;
+  // Отрицательные позиции продолжают ленту влево, последние четыре закрывают стык справа.
+  const start = count > 1 ? -leading : 0;
+  const end = count > 1 ? count + 4 : count;
+  const loads = Array.from({ length: end - start }, (_, offset) => {
+    const i = start + offset;
+    return { i, partner: partners[(i % count + count) % count] };
+  });
 
   return (
     <section ref={section} aria-labelledby="companies" className={styles.section}>
@@ -139,21 +153,24 @@ export function CompanyConveyor({ partners }: { partners: Partner[] }) {
               if (Math.abs(dx) > Math.max(32, Math.abs(dy) * 1.4)) controls.current?.step(dx < 0 ? 1 : -1);
             }}>
             <div className={styles.track} ref={track}>
-              {loads.map((partner, i) => <div key={i} className={styles.slot} data-copy={i >= count || undefined}>
-                <div className={styles.crate}>
-                  <span className={styles.label} data-dark={partner.logoOnDark || !partner.logo}>
-                    {partner.logo ?
-                      <img src={`/logos/${partner.logo}`} alt="" draggable="false"
-                        className={partner.logoEmblemOnly ? styles.emblem : undefined} /> :
-                      <Building2 size={26} />}
-                  </span>
-                  <span className={styles.name}>{partner.name}</span>
+              {loads.map(({ i, partner }) => (
+                <div key={i} className={styles.slot} data-copy={i < 0 || i >= count || undefined}
+                  style={i === start && i < 0 ? { marginLeft: `calc(var(--slot) * ${i})` } : undefined}>
+                  <div className={styles.crate}>
+                    <span className={styles.label} data-dark={partner.logoOnDark || !partner.logo}>
+                      {partner.logo ?
+                        <img src={`/logos/${partner.logo}`} alt="" draggable="false"
+                          className={partner.logoEmblemOnly ? styles.emblem : undefined} /> :
+                        <Building2 size={26} />}
+                    </span>
+                    <span className={styles.name}>{partner.name}</span>
+                  </div>
                 </div>
-              </div>)}
+              ))}
             </div>
-            <div className={styles.frame} ref={wheels}>
+            <div className={styles.frame}>
               <div className={styles.rollers} />
-              <span /><span />
+              <span ref={wheel} />
             </div>
           </div>
           <div className={styles.truck} />
