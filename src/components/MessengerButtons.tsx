@@ -1,21 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Copy } from "lucide-react";
 import { MaxIcon, TelegramPlane } from "./MessengerIcons";
+import styles from "./Contacts.module.css";
 
 /**
- * Круглые кнопки мессенджеров справа от номера.
+ * На первом экране — только значки, в «Связаться» — кнопки с подписями.
  *
- * Telegram: ника нет — ссылка на чат по номеру (t.me/+7…). Сработает, если в
- * Telegram у папы разрешено находить его по номеру (Конфиденциальность →
- * Номер телефона → «Кто может найти меня по номеру» → «Все»). Появится ник —
- * вписать в site.contacts.telegram, ссылка переключится сама.
- * Самолётик периодически «улетает» и возвращается (.tg-fly в globals.css).
- *
- * MAX: пока нет ссылки на профиль — кнопка копирует номер и подсказывает
- * найти папу в MAX по нему. Появится ссылка — вписать в site.contacts.max.
- * Значок — MaxIcon (нарисован по иконке приложения, см. MessengerIcons.tsx),
- * от кнопки расходятся пульсирующие кольца (.max-pulse).
+ * Если ник Telegram не заполнен, используем ссылку по номеру телефона.
+ * Если ссылки на профиль MAX нет, предлагаем найти мастера по номеру.
  */
 export function MessengerButtons({
   phoneRaw,
@@ -23,12 +17,14 @@ export function MessengerButtons({
   telegram,
   max,
   size,
+  withLabels,
 }: {
   phoneRaw: string;
   phoneDisplay: string;
   telegram: string;
   max: string;
   size: "md" | "lg";
+  withLabels: boolean;
 }) {
   const [hint, setHint] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -53,26 +49,38 @@ export function MessengerButtons({
     timer.current = window.setTimeout(() => setHint(null), 3000);
   }
 
-  const maxInner = (
+  const maxInner = withLabels ? (
+    <>
+      <MaxIcon className={styles.brand} />
+      MAX
+      {max.trim() ? <ArrowUpRight aria-hidden size={17} /> : <Copy aria-hidden size={17} />}
+    </>
+  ) : (
     <>
       <span aria-hidden className="max-pulse absolute inset-0 rounded-xl border-2 border-[#7a5cff]/70" />
       <span aria-hidden className="max-pulse max-pulse-2 absolute inset-0 rounded-xl border-2 border-[#7a5cff]/70" />
       <MaxIcon className="relative h-full w-full" />
     </>
   );
-  const maxClass = `relative flex ${box} items-center justify-center rounded-xl transition hover:-translate-y-0.5`;
+  const maxClass = withLabels ? styles.channel : `relative flex ${box} items-center justify-center rounded-xl transition hover:-translate-y-0.5`;
 
   return (
-    <div className="flex items-center gap-2 min-[380px]:gap-3">
+    <div className={withLabels ? styles.networks : "flex items-center gap-2 min-[380px]:gap-3"}>
       <a
         href={telegramUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Написать в Telegram"
         title="Написать в Telegram"
-        className={`flex ${box} items-center justify-center overflow-hidden rounded-xl bg-[#229ED9] text-white transition hover:-translate-y-0.5 hover:bg-[#1b8cc2]`}
+        className={withLabels ? styles.channel : `flex ${box} items-center justify-center overflow-hidden rounded-xl bg-[#229ED9] text-white transition hover:-translate-y-0.5 hover:bg-[#1b8cc2]`}
       >
-        <TelegramPlane className="tg-fly h-6 w-6 -translate-x-px" />
+        {withLabels ? (
+          <>
+            <span className={styles.brand}><TelegramPlane /></span>
+            Telegram
+            <ArrowUpRight aria-hidden size={17} />
+          </>
+        ) : <TelegramPlane className="tg-fly h-6 w-6 -translate-x-px" />}
       </a>
 
       <div className="relative">

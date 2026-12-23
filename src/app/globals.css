@@ -39,6 +39,12 @@ html {
   scroll-behavior: smooth;
 }
 
+/* При прямом входе по #contacts высота предыдущих блоков ещё меняется.
+   До инициализации страницы браузер сам удерживает якорь при загрузке шрифтов. */
+html:not(.js-reveal):has(#contacts:target) {
+  scroll-behavior: auto;
+}
+
 body {
   background: var(--color-steel-50);
   color: var(--color-steel-900);

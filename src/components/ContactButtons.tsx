@@ -1,6 +1,7 @@
 import { Phone, MessageCircle } from "lucide-react";
 import { site, has } from "@/content/site";
 import { MessengerButtons } from "./MessengerButtons";
+import styles from "./Contacts.module.css";
 
 /**
  * Связь только прямыми кнопками (телефон, WhatsApp, Telegram, MAX), БЕЗ формы заявки.
@@ -8,7 +9,10 @@ import { MessengerButtons } from "./MessengerButtons";
  * Для визитки это лишняя юридическая нагрузка, а заявка ещё и рискует
  * умереть в почте, которую никто не проверяет.
  */
-export function ContactButtons({ size = "md" }: { size?: "md" | "lg" }) {
+export function ContactButtons({ size = "md", withLabels = false }: {
+  size?: "md" | "lg";
+  withLabels?: boolean;
+}) {
   const { phoneDisplay, phoneRaw, whatsapp, telegram, max } = site.contacts;
   const pad = size === "lg"
     ? "px-3 py-3 text-sm min-[350px]:px-4 min-[350px]:text-base min-[380px]:px-6 min-[380px]:py-3.5"
@@ -17,10 +21,11 @@ export function ContactButtons({ size = "md" }: { size?: "md" | "lg" }) {
   const lively = size === "lg";
 
   return (
-    <div className="flex flex-wrap items-center gap-2 min-[380px]:gap-3">
+    <div className={withLabels ? styles.actions : "flex flex-wrap items-center gap-2 min-[380px]:gap-3"}>
       <a
         href={`tel:${phoneRaw}`}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-xl whitespace-nowrap bg-signal-500 font-semibold text-steel-950 transition hover:-translate-y-0.5 hover:bg-signal-400 ${pad} ${lively ? "cta-ping" : ""}`}
+        aria-label={withLabels ? `Позвонить ${phoneDisplay}` : undefined}
+        className={withLabels ? styles.call : `inline-flex min-h-11 items-center gap-2 rounded-xl whitespace-nowrap bg-signal-500 font-semibold text-steel-950 transition hover:-translate-y-0.5 hover:bg-signal-400 ${pad} ${lively ? "cta-ping" : ""}`}
       >
         <Phone className={`h-4.5 w-4.5 ${lively ? "phone-ring" : ""}`} aria-hidden />
         {phoneDisplay}
@@ -44,6 +49,7 @@ export function ContactButtons({ size = "md" }: { size?: "md" | "lg" }) {
         telegram={telegram}
         max={max}
         size={size}
+        withLabels={withLabels}
       />
 
       {has(site.contacts.messengersNote) ? (
