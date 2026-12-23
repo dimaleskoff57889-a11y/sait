@@ -39,9 +39,9 @@ html {
   scroll-behavior: smooth;
 }
 
-/* При прямом входе по #contacts высота предыдущих блоков ещё меняется.
+/* При прямом входе в контакты или подвал высота предыдущих блоков ещё меняется.
    До инициализации страницы браузер сам удерживает якорь при загрузке шрифтов. */
-html:not(.js-reveal):has(#contacts:target) {
+html:not(.js-reveal):has(#contacts:target, #footer:target) {
   scroll-behavior: auto;
 }
 

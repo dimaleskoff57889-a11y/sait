@@ -95,7 +95,7 @@ export default async function ServiceRoute({ params }: Props) {
         <Services current={service.page.slug} />
         <Contacts />
       </main>
-      <Footer />
+      <Footer current={service.page.slug} />
       <FloorIndicator floors={FLOORS} />
       <RevealObserver />
       <AnimationPauser />

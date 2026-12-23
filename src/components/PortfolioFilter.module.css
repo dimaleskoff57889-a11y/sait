@@ -114,21 +114,21 @@
 
 /* Короткое движение детали при выборе категории. */
 @media (prefers-reduced-motion: no-preference) {
-  .stop[aria-pressed="true"] .buildings {
+  .stop[aria-pressed="true"] [data-part="buildings"] {
     transform-origin: 50% 92%;
     animation: build .36s ease-out;
   }
-  .stop[aria-pressed="true"] .load {
+  .stop[aria-pressed="true"] [data-part="load"] {
     animation: lift .6s ease-in-out;
   }
-  .stop[aria-pressed="true"] .wrench {
+  .stop[aria-pressed="true"] [data-part="wrench"] {
     transform-origin: 25px 46px;
     animation: tighten .55s ease-in-out;
   }
-  .stop[aria-pressed="true"] .bolt {
+  .stop[aria-pressed="true"] [data-part="bolt"] {
     animation: flash .56s ease-out;
   }
-  .stop[aria-pressed="true"] .check {
+  .stop[aria-pressed="true"] [data-part="check"] {
     stroke-dasharray: 1;
     animation: verify .5s ease-out;
   }
