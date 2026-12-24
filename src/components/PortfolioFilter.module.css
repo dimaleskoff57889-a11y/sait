@@ -149,50 +149,24 @@
   from { stroke-dashoffset: 1; }
 }
 
-/* На телефоне та же шкала идёт вдоль списка, без обрезки названий. */
+/* На телефоне оставляем один ряд значков и горизонтальную шкалу. */
 @media (width < 44rem) {
   .selector {
-    --axis: 10px;
-    --art: 35px;
-    grid-template-columns: 1fr;
-    grid-template-rows: repeat(var(--stops), 1fr);
-    margin-block: -18px 22px;
+    --art: clamp(34px, 9.5vw, 44px);
+    margin-block: -18px 14px;
   }
   .stop {
-    align-items: center;
-    justify-content: start;
-    gap: 12px;
-    padding: 9px 5px 9px 30px;
-    font-size: 16px;
+    padding: 0;
+    height: calc(var(--axis) + 10px);
   }
-  .drawing {
-    position: static;
-    translate: none;
-    flex: none;
-  }
-  .track {
-    inset: 0 auto 0 var(--axis);
-    height: auto;
-    width: 5px;
-    border: 0;
-    border-left: 1px solid var(--color-steel-500);
-    background: repeating-linear-gradient(0deg, var(--tick) 0 1px, transparent 1px 8px);
-    mask-image: linear-gradient(transparent, black 8%, black 92%, transparent);
-  }
-  .stop::before {
-    left: var(--axis);
-    top: 50%;
-  }
-  .platform {
-    top: 0;
-    left: var(--axis);
-    width: 0;
-    height: var(--step);
-    transform: translateY(calc(var(--selected) * 100%));
-  }
-  .platform::after {
-    width: 30px;
-    rotate: 90deg;
+  /* Названия остаются доступны экранным дикторам. */
+  .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
