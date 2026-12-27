@@ -54,7 +54,9 @@ export function ServiceDetails({ service }: { service: ServiceWithPage }) {
             </h2>
             <p>Механическую и электрическую часть делает одна бригада — у каждого специалиста есть необходимые допуски.</p>
             {workNotes && signs && has(signs.items) && (
-              <a className={styles.detailLink} href="#signs">Признаки неисправности <ArrowRight size={16} aria-hidden /></a>
+              <a className={styles.detailLink} href="#signs">
+                {signs.linkText ?? "Признаки неисправности"} <ArrowRight size={16} aria-hidden />
+              </a>
             )}
             <div className={styles.groups}>
               {groups.map(group => (
