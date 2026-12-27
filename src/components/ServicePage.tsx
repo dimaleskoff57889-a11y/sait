@@ -1,4 +1,4 @@
-import { ArrowRight, Check, TriangleAlert } from "lucide-react";
+import { ArrowRight, Check, ClipboardCheck, TriangleAlert } from "lucide-react";
 import type { ServiceWithPage } from "@/content/seo";
 import { has } from "@/content/site";
 import { ServiceArtwork } from "./ServiceArtwork";
@@ -19,9 +19,12 @@ function Checklist({ items, warning = false }: { items: string[]; warning?: bool
   );
 }
 
-/** Описание, признаки неполадок и состав работ остаются в HTML каждой услуги. */
+/** Описание, памятка заказчику и состав работ остаются в HTML каждой услуги. */
 export function ServiceDetails({ service }: { service: ServiceWithPage }) {
-  const { intro, signs, includes, includesTitle, workNotes, objectsWork } = service.page;
+  const { intro, preparation, signs, includes, includesTitle, workNotes, objectsWork } = service.page;
+  const guide = preparation ?? signs;
+  const guideId = preparation ? "preparation" : "signs";
+  const GuideIcon = preparation ? ClipboardCheck : TriangleAlert;
   const groups = includes.filter(group => has(group.items));
   const Icon = iconMap[service.icon];
 
@@ -36,13 +39,13 @@ export function ServiceDetails({ service }: { service: ServiceWithPage }) {
           </div>
         </div>
       </section>
-      {signs && has(signs.items) && (
-        <section id="signs" className={styles.signs}>
+      {guide && has(guide.items) && (
+        <section id={guideId} className={styles.signs}>
           <div className={styles.layout}>
             <h2 className={styles.title}>
-              <TriangleAlert aria-hidden />{signs.title}
+              <GuideIcon aria-hidden />{guide.title}
             </h2>
-            <Checklist items={signs.items} warning />
+            <Checklist items={guide.items} warning={!preparation} />
           </div>
         </section>
       )}
@@ -53,9 +56,9 @@ export function ServiceDetails({ service }: { service: ServiceWithPage }) {
               <Icon aria-hidden />{includesTitle ?? (groups.length === 1 ? groups[0].title : "Что входит в работу")}
             </h2>
             <p>Механическую и электрическую часть делает одна бригада — у каждого специалиста есть необходимые допуски.</p>
-            {workNotes && signs && has(signs.items) && (
-              <a className={styles.detailLink} href="#signs">
-                {signs.linkText ?? "Признаки неисправности"} <ArrowRight size={16} aria-hidden />
+            {workNotes && guide && has(guide.items) && (
+              <a className={styles.detailLink} href={`#${guideId}`}>
+                {guide.linkText ?? "Признаки неисправности"} <ArrowRight size={16} aria-hidden />
               </a>
             )}
             <div className={styles.groups}>

@@ -22,6 +22,7 @@ export function LandingPage({ service }: { service?: ServiceWithPage }) {
   const floors: Floor[] = [
     { id: "top", label: service ? "Начало" : "Главная" },
     { id: "services", label: "Что делаю" },
+    { id: "preparation", label: "Подготовка объекта" },
     { id: "signs", label: "Когда звонить" },
     { id: "includes", label: "Что входит" },
     { id: "equipment", label: "Подъёмники" },
