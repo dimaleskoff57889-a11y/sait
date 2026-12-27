@@ -1,5 +1,6 @@
 import { ArrowRight, Check, ClipboardCheck, TriangleAlert } from "lucide-react";
-import type { ServiceWithPage } from "@/content/seo";
+import Link from "next/link";
+import { servicePages, servicePath, type ServiceWithPage } from "@/content/seo";
 import { has } from "@/content/site";
 import { ServiceArtwork } from "./ServiceArtwork";
 import { iconMap } from "./icons";
@@ -71,12 +72,21 @@ export function ServiceDetails({ service }: { service: ServiceWithPage }) {
             </div>
             {workNotes && workNotes.length > 0 && (
               <div className={styles.assessment}>
-                {workNotes.map(({ title, text }) => (
-                  <div key={title}>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </div>
-                ))}
+                {workNotes.map(({ title, text, related }) => {
+                  const target = related && servicePages.find(({ page }) => page.objectsWork === related.work);
+                  return (
+                    <div key={title}>
+                      <h3>{title}</h3>
+                      <p>{text}</p>
+                      {related && target && (
+                        <p>
+                          {related.lead}{" "}
+                          <Link className={styles.relatedLink} href={servicePath(target)}>{related.label}</Link>.
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
