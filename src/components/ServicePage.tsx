@@ -21,7 +21,7 @@ function Checklist({ items, warning = false }: { items: string[]; warning?: bool
 
 /** Описание, признаки неполадок и состав работ остаются в HTML каждой услуги. */
 export function ServiceDetails({ service }: { service: ServiceWithPage }) {
-  const { intro, signs, includes, assessment, objectsWork } = service.page;
+  const { intro, signs, includes, includesTitle, workNotes, objectsWork } = service.page;
   const groups = includes.filter(group => has(group.items));
   const Icon = iconMap[service.icon];
 
@@ -50,10 +50,10 @@ export function ServiceDetails({ service }: { service: ServiceWithPage }) {
         <section id="includes" className={styles.includes}>
           <div className={styles.layout}>
             <h2 className={styles.title}>
-              <Icon aria-hidden />{groups.length === 1 ? groups[0].title : "Что входит в работу"}
+              <Icon aria-hidden />{includesTitle ?? (groups.length === 1 ? groups[0].title : "Что входит в работу")}
             </h2>
             <p>Механическую и электрическую часть делает одна бригада — у каждого специалиста есть необходимые допуски.</p>
-            {assessment && signs && has(signs.items) && (
+            {workNotes && signs && has(signs.items) && (
               <a className={styles.detailLink} href="#signs">Признаки неисправности <ArrowRight size={16} aria-hidden /></a>
             )}
             <div className={styles.groups}>
@@ -64,16 +64,14 @@ export function ServiceDetails({ service }: { service: ServiceWithPage }) {
                 </div>
               ))}
             </div>
-            {assessment && (
+            {workNotes && workNotes.length > 0 && (
               <div className={styles.assessment}>
-                <div>
-                  <h3>Как проходит диагностика</h3>
-                  <p>{assessment.diagnosis}</p>
-                </div>
-                <div>
-                  <h3>От чего зависит стоимость</h3>
-                  <p>{assessment.estimate}</p>
-                </div>
+                {workNotes.map(({ title, text }) => (
+                  <div key={title}>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                  </div>
+                ))}
               </div>
             )}
           </div>
