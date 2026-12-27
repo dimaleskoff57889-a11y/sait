@@ -64,6 +64,32 @@
 .groups, .signs .list {
   margin-top: 24px;
 }
+.detailLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-signal-400);
+  font-size: 14px;
+  font-weight: 600;
+}
+.detailLink svg { flex: none; }
+.detailLink:is(:hover, :focus-visible) { text-decoration: underline; }
+.detailLink + .groups { margin-top: 10px; }
+.assessment {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 4vw, 52px);
+  row-gap: 22px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #45627e;
+}
+.assessment h3 {
+  font: 800 clamp(16px, 1.65vw, 19px)/1.35 var(--font-display);
+  letter-spacing: -.02em;
+}
+.assessment p { margin-top: 8px; }
 .groups, .list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -106,7 +132,7 @@
   .title::after { display: none; }
   .overview h2 { display: block; text-align: center; }
   .overview h2::before { display: none; }
-  .groups, .list { grid-template-columns: 100%; }
+  .groups, .list, .assessment { grid-template-columns: 100%; }
   .groups { row-gap: 22px; }
   .list li { padding: 12px 0; gap: 10px; }
   .layout { padding-bottom: 18px; }

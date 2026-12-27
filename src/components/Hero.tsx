@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ChevronRight, Clock3, MapPin } from "lucide-react";
+import { ArrowRight, ChevronRight, Clock3, MapPin } from "lucide-react";
 import { site, has } from "@/content/site";
-import type { ServiceWithPage } from "@/content/seo";
+import { servicePages, servicePath, type ServiceWithPage } from "@/content/seo";
 import { ContactButtons } from "./ContactButtons";
 import { Stats } from "./Stats";
 import { LiftDiagram } from "./LiftDiagram";
@@ -11,6 +11,7 @@ export function Hero({ service }: { service?: ServiceWithPage }) {
   const { subject } = site.hero;
   const heading = service?.page.h1 ?? `${site.hero.title} ${subject}`;
   const highlight = subject && heading.endsWith(" " + subject);
+  const repair = service ? undefined : servicePages.find(({ page }) => page.objectsWork === "ремонт");
 
   return (
     <section id="top" className={styles.hero}>
@@ -38,7 +39,15 @@ export function Hero({ service }: { service?: ServiceWithPage }) {
           <div className={`hero-in ${styles.contact}`}>
             <ContactButtons size="lg" />
             {has(site.contacts.hours) && (
-              <p><Clock3 size={15} aria-hidden />Звонки {site.contacts.hours}</p>
+              <p className={styles.hours}><Clock3 size={15} aria-hidden />Звонки {site.contacts.hours}</p>
+            )}
+            {service?.page.contactHint && (
+              <p className={styles.contactHint}>{service.page.contactHint}</p>
+            )}
+            {repair && (
+              <Link href={servicePath(repair)} className={styles.serviceLink}>
+                {repair.page.h1} <ArrowRight size={17} aria-hidden />
+              </Link>
             )}
           </div>
         </div>

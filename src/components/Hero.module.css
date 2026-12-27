@@ -56,7 +56,7 @@
   align-items: center;
   gap: 5px 8px;
 }
-.location svg, .contact p svg {color: var(--color-signal-400)}
+.location svg, .hours svg {color: var(--color-signal-400)}
 .location span:first-of-type {
   color: #e9f1fb;
   font-weight: 500;
@@ -91,14 +91,32 @@
   --d: .18s;
   margin-top: clamp(24px, 7cqw, 42px);
 }
-.contact p {
+.hours, .contactHint {
   margin-top: 13px;
+  color: #b6c8db;
+  font-size: 14px;
+}
+.hours {
   display:flex;
   align-items:center;
   gap:8px;
-  color: #b6c8db;
-  font-size:14px;
 }
+.contactHint {
+  max-width: 46ch;
+  color: #d3e2f0;
+  line-height: 1.5;
+}
+.serviceLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-signal-400);
+  font-size: 14px;
+  font-weight: 600;
+}
+.serviceLink svg { flex: none; }
+.serviceLink:is(:hover, :focus-visible) { text-decoration: underline; }
 .diagram {
   grid-area: diagram;
   min-width: 0;
@@ -176,7 +194,7 @@
   .title {font-size:9cqw}
   .location {column-gap:6px; font-size:clamp(11px,3.55cqw,14px)}
   .location span+span::before {margin-inline:0 6px}
-  .contact p {margin-top:10px;font-size:13px;}
+  .hours, .contactHint {margin-top:10px;font-size:13px;}
   .diagram {display:block;}
   .stats a {font-size:clamp(11px,3.3cqw,14px)}
   .stats strong {font-size:3.85cqw;gap:1cqw}
